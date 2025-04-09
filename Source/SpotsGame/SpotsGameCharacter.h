@@ -47,33 +47,70 @@ class ASpotsGameCharacter : public ACharacter
 public:
 	ASpotsGameCharacter();
 
+	// Kick & sprint actions
 	UPROPERTY(EditAnywhere)
-	float KickOffset = 100;
+		float KickOffset = 100;
 	UPROPERTY(EditAnywhere)
-	float KickPower = 5000;
+		float KickPower = 5000;
 	UPROPERTY(EditAnywhere)
-	float SprintAmount = 500;
+		float KickSpecialPower = 1000;
 	UPROPERTY(EditAnywhere)
-	UInputAction* KickAction;
+		float SprintAmount = 500;
 	UPROPERTY(EditAnywhere)
-	UInputAction* SprintAction;
+		UInputAction* KickAction;
+	UPROPERTY(EditAnywhere)
+		UInputAction* SprintAction;
+	
+	UFUNCTION()
+		void Kick();
+	UFUNCTION()
+		void SprintStart();
+	UFUNCTION()
+		void SprintEnd();
+
+	
+	// Use action
+	UPROPERTY(EditAnywhere)
+		UInputAction* UseAction;
+	UPROPERTY(EditAnywhere)
+		float UseDistance = 1000;
+	
+	UFUNCTION()
+		void Use();
+
+	
+	// Banana kick action
+	UPROPERTY(EditAnywhere)
+		float MaxKickChargeTime = 1.5f; // Max time to charge kick (seconds)
+	UPROPERTY(EditAnywhere)
+		float MaxCurveForce = 2000.0f; // Max sideway curve force
+	UPROPERTY(EditAnywhere)
+		float MaxKickPowerMultiplier = 2.0f; // Max kick power multiplier
+	UPROPERTY(EditAnywhere)
+		float MaxKickHeightMultiplier = 2.0f; // How much higher the ball can go at max charge
+	UPROPERTY(EditAnywhere)
+		float SpinToCurveRatio = 5000.0f; // How much spin affects the curve
 
 	UPROPERTY(EditAnywhere)
-	UInputAction* UseAction;
+		UInputAction* BananaKickLeftAction;
 	UPROPERTY(EditAnywhere)
-	float UseDistance = 1000;
-	
-	UFUNCTION()
-	void Use();
-	
-	UFUNCTION()
-	void Kick();
-	UFUNCTION()
-	void SprintStart();
-	UFUNCTION()
-	void SprintEnd();
-	
+		UInputAction* BananaKickRightAction;
 
+	UFUNCTION()
+		void BananaKickStart(bool bIsLeftKick);
+	UFUNCTION()
+		void BananaKickEnd(bool bIsLeftKick);
+
+	// FTimerHandle BananaKickChargeTimerHandle; // Tracks charge duration
+	// float CurrentKickChargeTime = 0.0f; // Current charge time (seconds)
+	// bool bIsChargingKick = false;
+	// bool bIsLeftKick = false;
+
+private:
+	float CurrentKickChargeTime = 0.0f;
+	bool bIsChargingKick = false;
+	bool bIsLeftKick = false;
+	
 protected:
 
 	/** Called for movement input */
@@ -94,5 +131,8 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	virtual void Tick(float DeltaTime) override;
+
 };
+
 
