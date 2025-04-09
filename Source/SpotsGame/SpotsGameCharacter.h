@@ -57,6 +57,14 @@ public:
 	UInputAction* KickAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* SprintAction;
+
+	UPROPERTY(EditAnywhere)
+	UInputAction* UseAction;
+	UPROPERTY(EditAnywhere)
+	float UseDistance = 1000;
+	
+	UFUNCTION()
+	void Use();
 	
 	UFUNCTION()
 	void Kick();

@@ -24,7 +24,7 @@ public:
 	UPROPERTY(EditAnywhere)
 		float SpawnFrequency = 3;
 	UPROPERTY(EditAnywhere)
-		int MaxEnemies = 5;
+		int MaxEnemies = 2;
 	FTimerHandle SpawnTimerHandle;
 
 	UFUNCTION()

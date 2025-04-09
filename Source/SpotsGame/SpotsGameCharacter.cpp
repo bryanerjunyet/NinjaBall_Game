@@ -12,6 +12,7 @@
 #include "InputActionValue.h"
 #include "Ball.h"
 #include "Enemy.h"
+#include "Interactable.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -92,11 +93,56 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
         EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::SprintStart);
         EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::SprintEnd);
 
+		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::Use);
+
+
 	}
 	else
 	{
 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
+}
+
+void ASpotsGameCharacter::Use()
+{
+	FVector Start = GetActorLocation();
+	FVector End = Start + GetFollowCamera()->GetForwardVector() * UseDistance;
+	FHitResult HitData;
+
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(this);
+
+	FCollisionQueryParams TraceParams;
+	TraceParams.bTraceComplex = true;
+	TraceParams.bReturnPhysicalMaterial = false;
+	TraceParams.AddIgnoredActors(ActorsToIgnore);
+	TraceParams.TraceTag = FName("Use Trace Tag");
+	GetWorld()->DebugDrawTraceTag = TraceParams.TraceTag;
+	bool bSweep = GetWorld()->LineTraceSingleByChannel(HitData, Start, End, ECC_Visibility, TraceParams);
+	if (bSweep)
+	{
+		if (HitData.GetActor())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("We hit: %s"), *HitData.GetActor()->GetName());
+			if (HitData.GetActor()->GetClass()->ImplementsInterface(UInteractable::StaticClass()))
+			{
+				IInteractable::Execute_Interact(HitData.GetActor());
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Actor not interactable!"));
+			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("What happened?!"));
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Didn't hit an actor!"));
+	}
+	
 }
 
 void ASpotsGameCharacter::Kick()
