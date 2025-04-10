@@ -13,7 +13,8 @@
 #include "Ball.h"
 #include "Enemy.h"
 #include "Interactable.h"
-#include "PhysicsEngine/PhysicsConstraintComponent.h" 
+#include "PhysicsEngine/PhysicsConstraintComponent.h"
+#include "Math/UnitConversion.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -119,6 +120,8 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 	if (bIsChargingKick)
 	{
 		CurrentKickChargeTime += DeltaTime;
+		// Add debug message display
+		GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickChargeTime, MaxKickChargeTime));
 	}
 }
 
@@ -202,27 +205,21 @@ void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 {
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
-	CurrentKickChargeTime = 0.0f;
-
-	// // Set up a timer to increment charge time every frame
-	// GetWorld()->GetTimerManager().SetTimer(
-	// 	BananaKickChargeTimerHandle,
-	// 	[this]() 
-	// 	{
-	// 		CurrentKickChargeTime += GetWorld()->GetDeltaSeconds();
-	// 	},
-	// 	0.016f, // Roughly 60fps update rate
-	// 	true // Loop until cleared
-	// );
+	CurrentKickChargeTime = 0;
+	
 }
 
 
 
 void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 {
-	if (!bIsChargingKick) return;
+	// No charging kick 
+	if (!bIsChargingKick)
+		return;
 
+	// Marked kick origin
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
+	// Detect collision
 	TArray<FHitResult> Hits;
 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
 	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
@@ -231,110 +228,41 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 	{
 		if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
 		{
-			// 1. Calculate charge-based multiplier
-			float ChargeRatio = FMath::Clamp(CurrentKickChargeTime / MaxKickChargeTime, 0.0f, 1.0f);
-			float PowerMultiplier = 1.0f + (MaxKickPowerMultiplier - 1.0f) * ChargeRatio;
+			// ***Charged Kick*** //
+			// Maximum charged 100% only
+			float ChargeRatio = FMath::Clamp(CurrentKickChargeTime / MaxKickChargeTime, 0, 1);
+			// Minimum multiplier 1
+			float PowerMultiplier = 1 + (MaxKickPowerMultiplier - 1) * ChargeRatio;
+			// Debugging option for charged kick
+			GEngine->AddOnScreenDebugMessage(1, 15, FColor::Green,FString::Printf(TEXT("Charge ratio: %.2f and PowerMultiplier: %.2f"), ChargeRatio, PowerMultiplier));
 
-			// 2. Forward + upward + side impulse (NEW)
-			FVector LaunchDir = GetActorForwardVector() * 0.7f  // Forward component
-							  + FVector::UpVector * 0.5f        // Upward component
-							  + (bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * 0.2f; // Side component
-			LaunchDir.Normalize();
-
-			Ball->BallMesh->AddImpulse(LaunchDir * KickSpecialPower * PowerMultiplier, NAME_None, true);
-
-			// 3. Apply spin (torque) to curve the shot
-			// Torque Axis now uses Forward vector for more visible curve
-			FVector SpinAxis = (FVector::UpVector * 0.7f + GetActorForwardVector() * 0.3f) * (bLeftKick ? -1.0f : 1.0f);
+			// ***Banana Kick*** //
+			// Impulse of forward, upward & side  
+			FVector LaunchDirection = GetActorForwardVector() * ForwardComponent
+							  + FVector::UpVector * UpwardComponent
+							  + (bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * SideComponent;
+			LaunchDirection.Normalize();
+			FVector TotalImpulse = LaunchDirection * KickBananaPower * PowerMultiplier;
+			// Imaginary kick trajectory
+			DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Blue, false, 2, 0, 2);
+			Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
+			
+			// ***Curve Shot*** //
+			// Spin ball
+			FVector SpinAxis = (FVector::UpVector * SpinUpwardRatio + GetActorForwardVector() * SpinForwardRatio) * (bLeftKick ? -1 : 1);
 			SpinAxis.Normalize();
-            
-			float SpinStrength = MaxCurveForce * ChargeRatio * 6.0f; // Increased multiplier for more curve
+			float SpinStrength = MaxCurveForce * SpinStrengthMultiplier * ChargeRatio ; // Increased multiplier for more curve
 
+			// Add rotational force/ torque to spin ball 
 			Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
+
 		}
 	}
 
 	// Reset charging
 	bIsChargingKick = false;
-	CurrentKickChargeTime = 0.0f;
+	CurrentKickChargeTime = 0;
 }
-
-// void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
-// {
-// 	if (!bIsChargingKick) return;
-//
-// 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
-// 	TArray<FHitResult> Hits;
-// 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
-// 	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
-//
-// 	for (FHitResult Hit : Hits)
-// 	{
-// 		if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
-// 		{
-// 			// 1. Calculate charge-based multiplier
-// 			float ChargeRatio = FMath::Clamp(CurrentKickChargeTime / MaxKickChargeTime, 0.0f, 1.0f);
-// 			float PowerMultiplier = 1.0f + (MaxKickPowerMultiplier - 1.0f) * ChargeRatio;
-//
-// 			// 2. Forward + upward impulse
-// 			FVector LaunchDir = GetActorForwardVector() * 0.8f + FVector::UpVector * 0.6f;
-// 			LaunchDir.Normalize();
-//
-// 			Ball->BallMesh->AddImpulse(LaunchDir * KickSpecialPower * PowerMultiplier, NAME_None, true);
-//
-// 			// 3. Apply spin (torque) to curve the shot
-// 			// Torque Axis = Z axis for spin, but direction flipped for left/right
-// 			FVector SpinAxis = FVector::UpVector * (bLeftKick ? -1.0f : 1.0f);
-// 			float SpinStrength = MaxCurveForce * ChargeRatio;
-//
-// 			Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
-// 		}
-// 	}
-//
-// 	// Reset charging
-// 	bIsChargingKick = false;
-// 	CurrentKickChargeTime = 0.0f;
-// }
-
-
-
-// void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
-// {
-// 	// GetWorld()->GetTimerManager().ClearTimer(BananaKickChargeTimerHandle);
-// 	
-// 	if (!bIsChargingKick) return;
-//
-// 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
-// 	TArray<FHitResult> Hits;
-// 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
-// 	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
-//
-// 	for (FHitResult Hit : Hits)
-// 	{
-// 		if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
-// 		{
-// 			// Calculate charge multiplier (1.0 to MaxKickPowerMultiplier)
-// 			float ChargeMultiplier = FMath::Clamp(CurrentKickChargeTime / MaxKickChargeTime, 0.0f, 1.0f) * MaxKickPowerMultiplier;
-//             
-// 			// Base kick direction
-// 			FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
-// 			LaunchDirection.Normalize();
-// 			LaunchDirection *= 3;
-// 			LaunchDirection += FVector::UpVector;
-//
-// 			// Apply curved force (left/right)
-// 			FVector CurveDirection = GetActorRightVector() * (bLeftKick ? -1 : 1);
-// 			float CurveForce = MaxCurveForce * ChargeMultiplier;
-//
-// 			// Combine forces
-// 			Ball->BallMesh->AddImpulse(LaunchDirection * KickPower * ChargeMultiplier);
-// 			Ball->BallMesh->AddTorqueInRadians(CurveDirection * CurveForce, NAME_None, true);
-//
-// 		}
-// 	}
-//
-// 	bIsChargingKick = false;
-// }
 
 void ASpotsGameCharacter::SprintStart()
 {

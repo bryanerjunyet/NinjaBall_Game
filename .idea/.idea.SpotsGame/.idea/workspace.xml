@@ -11,21 +11,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="70b66a21-55e4-4178-8b2c-b7b3b2156dda" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Content/Input/IA_BananaKickLeft.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/Input/IA_BananaKickRight.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Input/IMC_Default.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Input/IMC_Default.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/F0/5M2R1K9UTFSF5VRSMT9L6R.uasset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/50/9Y74A1EBZWQFKDX89M16E3.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/50/9Y74A1EBZWQFKDX89M16E3.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/KH/MYQ102WQIWLY0503VMCNJB.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/KH/MYQ102WQIWLY0503VMCNJB.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/C/X1/2QHTW0TLA1AK15UISDT62P.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/C/X1/2QHTW0TLA1AK15UISDT62P.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/EnemySpawner.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/EnemySpawner.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" afterDir="false" />
-    </list>
+    <list default="true" id="3a7f5dda-eaf7-487c-a48e-077f1d1c6bb3" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -37,21 +23,11 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Enemy.h" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/EnemySpawner.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/EnemySpawner.h" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Interactable.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Interactable.h" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Trapdoor.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/Trapdoor.h" root0="FORCE_HIGHLIGHTING" />
-  </component>
-  <component name="ProjectColorInfo">{
-  &quot;customColor&quot;: &quot;&quot;,
-  &quot;associatedIndex&quot;: 5
-}</component>
-  <component name="ProjectId" id="2vThxvgcaOWXXSbkLgxUq99nyOj" />
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 5
+}]]></component>
+  <component name="ProjectId" id="2vVys8TNEoxlJNtX28WvBwwFLQW" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -154,13 +130,12 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="70b66a21-55e4-4178-8b2c-b7b3b2156dda" name="Changes" comment="" />
-      <created>1744175221641</created>
+      <changelist id="3a7f5dda-eaf7-487c-a48e-077f1d1c6bb3" name="Changes" comment="" />
+      <created>1744244740607</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1744175221641</updated>
-      <workItem from="1744175223879" duration="6436000" />
-      <workItem from="1744186239504" duration="16062000" />
+      <updated>1744244740607</updated>
+      <workItem from="1744244743113" duration="11653000" />
     </task>
     <servers />
   </component>

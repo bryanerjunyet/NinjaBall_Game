@@ -53,8 +53,6 @@ public:
 	UPROPERTY(EditAnywhere)
 		float KickPower = 5000;
 	UPROPERTY(EditAnywhere)
-		float KickSpecialPower = 1000;
-	UPROPERTY(EditAnywhere)
 		float SprintAmount = 500;
 	UPROPERTY(EditAnywhere)
 		UInputAction* KickAction;
@@ -81,15 +79,27 @@ public:
 	
 	// Banana kick action
 	UPROPERTY(EditAnywhere)
-		float MaxKickChargeTime = 1.5f; // Max time to charge kick (seconds)
+		float KickBananaPower = 1000;
 	UPROPERTY(EditAnywhere)
-		float MaxCurveForce = 2000.0f; // Max sideway curve force
+		float MaxKickChargeTime = 1.5; // Max time to charge kick (seconds)
 	UPROPERTY(EditAnywhere)
-		float MaxKickPowerMultiplier = 2.0f; // Max kick power multiplier
+		float MaxCurveForce = 2000; // Max sideway curve force
 	UPROPERTY(EditAnywhere)
-		float MaxKickHeightMultiplier = 2.0f; // How much higher the ball can go at max charge
+		float MaxKickPowerMultiplier = 2; // Max kick power multiplier
+	
 	UPROPERTY(EditAnywhere)
-		float SpinToCurveRatio = 5000.0f; // How much spin affects the curve
+		float ForwardComponent = 0.7;
+	UPROPERTY(EditAnywhere)
+		float UpwardComponent = 0.5;
+	UPROPERTY(EditAnywhere)
+		float SideComponent = 0.2;
+	
+	UPROPERTY(EditAnywhere)
+		float SpinUpwardRatio = 0.7;
+	UPROPERTY(EditAnywhere)
+		float SpinForwardRatio = 0.3;
+	UPROPERTY(EditAnywhere)
+		float SpinStrengthMultiplier = 8;
 
 	UPROPERTY(EditAnywhere)
 		UInputAction* BananaKickLeftAction;
@@ -101,12 +111,6 @@ public:
 	UFUNCTION()
 		void BananaKickEnd(bool bIsLeftKick);
 
-	// FTimerHandle BananaKickChargeTimerHandle; // Tracks charge duration
-	// float CurrentKickChargeTime = 0.0f; // Current charge time (seconds)
-	// bool bIsChargingKick = false;
-	// bool bIsLeftKick = false;
-
-private:
 	float CurrentKickChargeTime = 0.0f;
 	bool bIsChargingKick = false;
 	bool bIsLeftKick = false;
