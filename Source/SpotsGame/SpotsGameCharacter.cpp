@@ -119,9 +119,9 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 
 	if (bIsChargingKick)
 	{
-		CurrentKickChargeTime += DeltaTime;
+		CurrentKickCharge += DeltaTime;
 		// Add debug message display
-		GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickChargeTime, MaxKickChargeTime));
+		GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickCharge, MaxKickCharge));
 	}
 }
 
@@ -205,7 +205,7 @@ void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 {
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
-	CurrentKickChargeTime = 0;
+	CurrentKickCharge = 0;
 	
 }
 
@@ -226,42 +226,43 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 
 	for (FHitResult Hit : Hits)
 	{
-		if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
+		if (Hit.GetActor() != this)
 		{
-			// ***Charged Kick*** //
-			// Maximum charged 100% only
-			float ChargeRatio = FMath::Clamp(CurrentKickChargeTime / MaxKickChargeTime, 0, 1);
-			// Minimum multiplier 1
-			float PowerMultiplier = 1 + (MaxKickPowerMultiplier - 1) * ChargeRatio;
-			// Debugging option for charged kick
-			GEngine->AddOnScreenDebugMessage(1, 15, FColor::Green,FString::Printf(TEXT("Charge ratio: %.2f and PowerMultiplier: %.2f"), ChargeRatio, PowerMultiplier));
+			ABall* Ball = Cast<ABall>(Hit.GetActor());
+			if (Ball)
+			{
+				// ***Charged Kick*** //
+				// Maximum charged 100% only
+				float ChargeRatio = FMath::Clamp(CurrentKickCharge / MaxKickCharge, 0, 1);
+				// Minimum multiplier 1
+				float ChargeMultiplier = 1 + (KickPowerMultiplier - 1) * ChargeRatio;
+				// Debugging option for charged kick
+				GEngine->AddOnScreenDebugMessage(1, 15, FColor::Green,FString::Printf(TEXT("Charge ratio: %.2f and PowerMultiplier: %.2f"), ChargeRatio, ChargeMultiplier));
 
-			// ***Banana Kick*** //
-			// Impulse of forward, upward & side  
-			FVector LaunchDirection = GetActorForwardVector() * ForwardComponent
-							  + FVector::UpVector * UpwardComponent
-							  + (bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * SideComponent;
-			LaunchDirection.Normalize();
-			FVector TotalImpulse = LaunchDirection * KickBananaPower * PowerMultiplier;
-			// Imaginary kick trajectory
-			DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Blue, false, 2, 0, 2);
-			Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
+				// ***Banana Kick*** //
+				// Impulse of forward, upward & side  
+				FVector LaunchDirection = (GetActorForwardVector() * ForwardComponent) + (FVector::UpVector * UpwardComponent) + ((bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * SideComponent);
+				LaunchDirection.Normalize();
+				FVector TotalImpulse = LaunchDirection * KickBananaPower * ChargeMultiplier;
+				// Imaginary kick trajectory
+				DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Blue, false, 2, 0, 2);
+				Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
 			
-			// ***Curve Shot*** //
-			// Spin ball
-			FVector SpinAxis = (FVector::UpVector * SpinUpwardRatio + GetActorForwardVector() * SpinForwardRatio) * (bLeftKick ? -1 : 1);
-			SpinAxis.Normalize();
-			float SpinStrength = MaxCurveForce * SpinStrengthMultiplier * ChargeRatio ; // Increased multiplier for more curve
+				// ***Curve Shot*** //
+				// Spin ball
+				FVector SpinAxis = (FVector::UpVector * SpinUpwardRatio + GetActorForwardVector() * SpinForwardRatio) * (bLeftKick ? -1 : 1);
+				SpinAxis.Normalize();
+				float SpinStrength = CurveForce * SpinPowerMultiplier * ChargeRatio;
 
-			// Add rotational force/ torque to spin ball 
-			Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
-
+				// Add rotational force/ torque to spin ball 
+				Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
+			}
 		}
 	}
 
 	// Reset charging
 	bIsChargingKick = false;
-	CurrentKickChargeTime = 0;
+	CurrentKickCharge = 0;
 }
 
 void ASpotsGameCharacter::SprintStart()

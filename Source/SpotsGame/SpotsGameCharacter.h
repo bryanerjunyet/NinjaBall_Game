@@ -81,25 +81,25 @@ public:
 	UPROPERTY(EditAnywhere)
 		float KickBananaPower = 1000;
 	UPROPERTY(EditAnywhere)
-		float MaxKickChargeTime = 1.5; // Max time to charge kick (seconds)
+		float MaxKickCharge = 2;
 	UPROPERTY(EditAnywhere)
-		float MaxCurveForce = 2000; // Max sideway curve force
+		float CurveForce = 2000;
 	UPROPERTY(EditAnywhere)
-		float MaxKickPowerMultiplier = 2; // Max kick power multiplier
-	
+		float KickPowerMultiplier = 2;
+	// Direction control
 	UPROPERTY(EditAnywhere)
-		float ForwardComponent = 0.7;
+		float ForwardComponent = 0.9;
 	UPROPERTY(EditAnywhere)
 		float UpwardComponent = 0.5;
 	UPROPERTY(EditAnywhere)
 		float SideComponent = 0.2;
-	
+	// Rotation control
 	UPROPERTY(EditAnywhere)
 		float SpinUpwardRatio = 0.7;
 	UPROPERTY(EditAnywhere)
 		float SpinForwardRatio = 0.3;
 	UPROPERTY(EditAnywhere)
-		float SpinStrengthMultiplier = 8;
+		float SpinPowerMultiplier = 8;
 
 	UPROPERTY(EditAnywhere)
 		UInputAction* BananaKickLeftAction;
@@ -111,7 +111,7 @@ public:
 	UFUNCTION()
 		void BananaKickEnd(bool bIsLeftKick);
 
-	float CurrentKickChargeTime = 0.0f;
+	float CurrentKickCharge = 0;
 	bool bIsChargingKick = false;
 	bool bIsLeftKick = false;
 	
