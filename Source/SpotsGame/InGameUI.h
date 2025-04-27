@@ -42,4 +42,10 @@ public:
 	
 	virtual void NativeConstruct() override;
 
+	UPROPERTY(meta = (BindWidget))
+	UProgressBar* BananaKickChargeBar; // Tracks charge percentage
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BananaKickChargeText; // Displays charge as text
+
 };

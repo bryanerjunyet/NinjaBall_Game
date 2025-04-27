@@ -12,6 +12,14 @@ void UInGameUI::UpdateValues()
 		CurrentStaminaText->SetText(FText::FromString(FString::FromInt(Player->CurrentStamina)));
 		MaxStaminaText->SetText(FText::FromString(FString::FromInt(Player->MaxStamina)));
 		KickCooldownBar->SetPercent(Player->CurrentKickTimer/Player->KickCooldown);
+
+		// Banana kick charge
+		if (BananaKickChargeBar && BananaKickChargeText)
+		{
+			float ChargeRatio = Player->CurrentKickCharge / Player->MaxKickCharge;
+			BananaKickChargeBar->SetPercent(ChargeRatio);
+			BananaKickChargeText->SetText(FText::FromString(FString::Printf(TEXT("%.0f%%"), ChargeRatio * 100)));
+		}
 	}
 
 	if (GameState)

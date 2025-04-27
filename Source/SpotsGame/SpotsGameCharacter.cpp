@@ -159,9 +159,14 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 
 	if (bIsChargingKick)
 	{
-		CurrentKickCharge += DeltaTime;
-		// Add debug message display
-		GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickCharge, MaxKickCharge));
+		CurrentKickCharge = FMath::Min(CurrentKickCharge + DeltaTime, MaxKickCharge);
+		if (InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
+		
+		// // Add debug message display
+		// GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickCharge, MaxKickCharge));
 	}
 
 	if(bIsSprinting)
@@ -285,7 +290,10 @@ void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
 	CurrentKickCharge = 0;
-	
+	if (InGameUI)
+	{
+		InGameUI->UpdateValues();
+	}
 }
 
 
@@ -344,6 +352,11 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 	// Reset charging
 	bIsChargingKick = false;
 	CurrentKickCharge = 0;
+
+	if (InGameUI)
+	{
+		InGameUI->UpdateValues();
+	}
 }
 
 void ASpotsGameCharacter::SprintStart()

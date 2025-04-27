@@ -17,7 +17,7 @@ AMiniMapCamera::AMiniMapCamera()
 	// Set Capture settings
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->ProjectionType = ECameraProjectionMode::Orthographic;
-	SceneCapture->OrthoWidth = 3000.0f; // Adjust based on your soccer field
+	SceneCapture->OrthoWidth = 2500.0f; // Adjust based on your soccer field
 	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
 }
 
