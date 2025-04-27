@@ -1,0 +1,34 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
+#include "InGameUI.generated.h"
+
+
+/**
+ * 
+ */
+UCLASS()
+class SPOTSGAME_API UInGameUI : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(meta = (BindWidget))
+		UProgressBar* StaminaBar;
+	UPROPERTY(meta = (BindWidget))
+		UProgressBar* KickCooldownBar;
+	UPROPERTY(meta = (BindWidget))
+		UTextBlock* CurrentStaminaText;
+	UPROPERTY(meta = (BindWidget))
+		UTextBlock* MaxStaminaText;
+
+	UPROPERTY()
+		ASpotsGameCharacter* Player;
+    void UpdateValues();
+
+};

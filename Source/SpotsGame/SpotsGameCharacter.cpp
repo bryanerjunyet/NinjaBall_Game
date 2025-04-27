@@ -13,8 +13,8 @@
 #include "Ball.h"
 #include "Enemy.h"
 #include "Interactable.h"
-#include "PhysicsEngine/PhysicsConstraintComponent.h"
-#include "Math/UnitConversion.h"
+#include "Blueprint/UserWidget.h"
+#include "InGameUI.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -113,6 +113,44 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	}
 }
 
+void ASpotsGameCharacter::StartStaminaRegen()
+{
+	if (!bIsSprinting)
+	{
+		bIsStaminaRegen = true;
+	}
+}
+
+void ASpotsGameCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if(InGameUIClass)
+	{
+		InGameUI = Cast<UInGameUI>(CreateWidget(GetGameInstance(), InGameUIClass));
+		InGameUI->Player = this;
+		InGameUI->UpdateValues();
+		InGameUI->AddToViewport();
+	}
+}
+
+void ASpotsGameCharacter::ReduceStamina(float Amount)
+{
+	CurrentStamina = FMath::Clamp(CurrentStamina - Amount,0, MaxStamina);
+	if (CurrentStamina == 0)
+	{
+		SprintEnd();
+	}
+	if(CurrentStamina == MaxStamina)
+	{
+		bIsStaminaRegen = false;
+	}
+	if(InGameUI)
+	{
+		InGameUI->UpdateValues();
+	}
+}
+
 void ASpotsGameCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -123,6 +161,24 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 		// Add debug message display
 		GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickCharge, MaxKickCharge));
 	}
+
+	if(bIsSprinting)
+    {
+		ReduceStamina(StaminaRate * DeltaTime);
+    }
+    if(bIsStaminaRegen)
+    {
+    	ReduceStamina(-StaminaRate * DeltaTime * 2);
+    }
+    if(CurrentKickTimer < KickCooldown)
+    {
+    	CurrentKickTimer += DeltaTime;
+    	if(InGameUI)
+    	{
+    		InGameUI->UpdateValues();
+    	}
+    }
+
 }
 
 void ASpotsGameCharacter::Use()
@@ -169,36 +225,41 @@ void ASpotsGameCharacter::Use()
 
 void ASpotsGameCharacter::Kick()
 {
-	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
-	TArray<FHitResult> Hits;
-	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
-	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
-	DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Blue);
-	for (FHitResult Hit : Hits)
+	if (CurrentKickTimer >= KickCooldown)
 	{
-		if (Hit.GetActor() != this)
+		CurrentKickTimer = 0;
+		FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
+		TArray<FHitResult> Hits;
+		FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
+		GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
+		DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Blue);
+		for (FHitResult Hit : Hits)
 		{
-			ABall* Ball = Cast<ABall>(Hit.GetActor());
-			if (Ball)
+			if (Hit.GetActor() != this)
 			{
-				FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
-				LaunchDirection.Normalize();
-				LaunchDirection *= 3;
-				LaunchDirection += FVector::UpVector;
-				Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
-			}
-			AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
-			if (Enemy)
-			{
-				Enemy->Ragdoll();
-				FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
-				LaunchDirection.Normalize();
-				LaunchDirection *= 3;
-				LaunchDirection += FVector::UpVector;
-				Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
+				ABall* Ball = Cast<ABall>(Hit.GetActor());
+				if (Ball)
+				{
+					FVector LaunchDirection = Ball->BallMesh->GetComponentLocation() - GetActorLocation();
+					LaunchDirection.Normalize();
+					LaunchDirection *= 3;
+					LaunchDirection += FVector::UpVector;
+					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
+				}
+				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
+				if (Enemy)
+				{
+					Enemy->Ragdoll();
+					FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
+					LaunchDirection.Normalize();
+					LaunchDirection *= 3;
+					LaunchDirection += FVector::UpVector;
+					Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
+				}
 			}
 		}
 	}
+
 }
 
 void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
@@ -267,12 +328,25 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 
 void ASpotsGameCharacter::SprintStart()
 {
-	GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
+	if (!bIsSprinting)
+	{
+		if (CurrentStamina > 0)
+		{
+			GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
+			bIsSprinting = true;
+			bIsStaminaRegen = false;
+		}
+	}
 }
 
 void ASpotsGameCharacter::SprintEnd()
 {
-	GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
+	if (bIsSprinting)
+	{
+		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
+		bIsSprinting = false;
+		GetWorld()->GetTimerManager().SetTimer(StaminaRegenHandle, this, &ASpotsGameCharacter::StartStaminaRegen, StaminaRefreshCooldown);
+	}
 }
 
 void ASpotsGameCharacter::Move(const FInputActionValue& Value)

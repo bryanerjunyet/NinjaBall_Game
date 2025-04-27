@@ -13,6 +13,8 @@ class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
 
+class UInGameUI;
+
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
@@ -47,6 +49,32 @@ class ASpotsGameCharacter : public ACharacter
 public:
 	ASpotsGameCharacter();
 
+	UPROPERTY(EditAnywhere)
+		float MaxStamina = 100;
+	UPROPERTY(EditAnywhere)
+		float StaminaRate = 20;
+	UPROPERTY(EditAnywhere)
+		float StaminaRefreshCooldown = 2;
+	UPROPERTY(EditAnywhere)
+		float KickCooldown = 0.5;
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<UInGameUI> InGameUIClass;
+	UPROPERTY()
+		UInGameUI* InGameUI;
+	
+	float CurrentStamina = MaxStamina;
+	float CurrentKickTimer = KickCooldown;
+	bool bIsSprinting = false;
+	bool bIsStaminaRegen = false;
+	FTimerHandle StaminaRegenHandle;
+	
+	UFUNCTION()
+		void StartStaminaRegen();
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void BeginPlay() override;
+    void ReduceStamina(float Amount);
+
+	
 	// Kick & sprint actions
 	UPROPERTY(EditAnywhere)
 		float KickOffset = 100;
