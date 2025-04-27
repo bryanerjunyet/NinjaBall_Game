@@ -335,6 +335,8 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 
 				// Add rotational force/ torque to spin ball 
 				Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
+
+				Ball->LastTouch = this;
 			}
 		}
 	}
