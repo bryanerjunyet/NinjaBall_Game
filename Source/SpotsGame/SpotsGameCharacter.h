@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+#include "InGameUI.h"
+#include "HitTextUI.h"
 #include "SpotsGameCharacter.generated.h"
 
 class USpringArmComponent;
@@ -70,9 +72,12 @@ public:
 	
 	UFUNCTION()
 		void StartStaminaRegen();
-    virtual void Tick(float DeltaSeconds) override;
+    virtual void Tick(float DeltaTime) override;
     virtual void BeginPlay() override;
     void ReduceStamina(float Amount);
+
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<UHitTextUI> HitTextClass;
 
 	
 	// Kick & sprint actions
@@ -163,7 +168,7 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
-	virtual void Tick(float DeltaTime) override;
+	// virtual void Tick(float DeltaTime) override;
 
 };
 

@@ -13,8 +13,10 @@
 #include "Ball.h"
 #include "Enemy.h"
 #include "Interactable.h"
-#include "Blueprint/UserWidget.h"
-#include "InGameUI.h"
+#include "Kismet/GameplayStatics.h"
+
+// #include "Blueprint/UserWidget.h"
+// #include "InGameUI.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -233,6 +235,8 @@ void ASpotsGameCharacter::Kick()
 		FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
 		GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
 		DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Blue);
+
+		TArray<AActor*> HitEnemies;
 		for (FHitResult Hit : Hits)
 		{
 			if (Hit.GetActor() != this)
@@ -245,6 +249,7 @@ void ASpotsGameCharacter::Kick()
 					LaunchDirection *= 3;
 					LaunchDirection += FVector::UpVector;
 					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
+					Ball->LastTouch = this;
 				}
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
@@ -255,6 +260,19 @@ void ASpotsGameCharacter::Kick()
 					LaunchDirection *= 3;
 					LaunchDirection += FVector::UpVector;
 					Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
+
+					if (!HitEnemies.Contains(Enemy))
+					{
+						HitEnemies.Add(Enemy);
+						if (HitTextClass)
+						{
+							UHitTextUI* SpawnedHit = Cast<UHitTextUI>(CreateWidget(GetGameInstance(), HitTextClass));
+							UGameplayStatics::ProjectWorldToScreen(GetWorld()->GetFirstPlayerController(), Enemy->GetMesh()->GetComponentLocation(), SpawnedHit->CurrentLocation);
+							SpawnedHit->HitText->SetText(FText::FromString(SpawnedHit->WordList[FMath::RandRange(0, SpawnedHit->WordList.Num() - 1)]));
+							SpawnedHit->TargetLocation += SpawnedHit->CurrentLocation;
+							SpawnedHit->AddToViewport();
+						}
+					}
 				}
 			}
 		}

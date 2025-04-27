@@ -6,9 +6,11 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "SpotsGameState.h"
 #include "InGameUI.generated.h"
 
 
+class ASpotsGameCharacter;
 /**
  * 
  */
@@ -30,5 +32,14 @@ public:
 	UPROPERTY()
 		ASpotsGameCharacter* Player;
     void UpdateValues();
+
+	UPROPERTY(meta = (BindWidget))
+		UTextBlock* PlayerScoreText;
+	UPROPERTY(meta = (BindWidget))
+		UTextBlock* EnemyScoreText;
+	UPROPERTY()
+		ASpotsGameState* GameState;
+	
+	virtual void NativeConstruct() override;
 
 };

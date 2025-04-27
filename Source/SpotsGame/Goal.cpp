@@ -2,6 +2,8 @@
 
 
 #include "Goal.h"
+#include "SpotsGameState.h"
+#include "SpotsGameCharacter.h"
 
 
 // Sets default values
@@ -28,6 +30,18 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
 			FVector GoalDirection = Collider->GetForwardVector().GetSafeNormal();
 			if (BallDirection.Dot(GoalDirection) < 0)
 			{
+				ASpotsGameState* GameState = Cast<ASpotsGameState>(GetWorld()->GetGameState());
+				if (GameState) {
+					ASpotsGameCharacter* Player = Cast<ASpotsGameCharacter>(Ball->LastTouch);
+					if (Player)
+					{
+						GameState->Score(true,1);
+					}
+					else
+					{
+						GameState->Score(false,1);
+					}
+				}
 				Ball->Destroy();
 				GetWorld()->SpawnActor(BallClass, &BallSpawn);
 			}

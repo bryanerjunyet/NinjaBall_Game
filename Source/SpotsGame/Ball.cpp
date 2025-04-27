@@ -16,11 +16,27 @@ ABall::ABall()
 
 }
 
+void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+	FVector NormalImpulse, const FHitResult& Hit)
+{
+	if (OtherActor && OtherActor != this)
+	{
+		ACharacter* HitChar = Cast<ACharacter>(OtherActor);
+		if (HitChar)
+		{
+			LastTouch = HitChar;
+		}
+	}
+	
+}
+
 // Called when the game starts or when spawned
 void ABall::BeginPlay()
 {
 	Super::BeginPlay();
 	BallMesh->SetSimulatePhysics(true);
+	BallMesh->OnComponentHit.AddDynamic(this, &ABall::OnHit);
+
 
 	TArray<AActor*> Enemies;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
