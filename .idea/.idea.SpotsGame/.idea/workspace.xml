@@ -12,12 +12,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="438b3583-8b2c-4e8e-83b3-5957de4f108e" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Content/Blueprints/BP_MainMenuGameMode.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Config/DefaultEngine.ini" beforeDir="false" afterPath="$PROJECT_DIR$/Config/DefaultEngine.ini" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_EnemySpawner.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_EnemySpawner.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/YB/VXON9BR3F29Y6TX0MTLCSF.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/0/YB/VXON9BR3F29Y6TX0MTLCSF.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/KH/MYQ102WQIWLY0503VMCNJB.uasset" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Maps/ThirdPersonMap.umap" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Maps/ThirdPersonMap.umap" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/4/L4/DNPANHZUVFY5MYXIN9XU0V.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/4/L4/DNPANHZUVFY5MYXIN9XU0V.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,6 +30,10 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/MainMenuGameMode.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/MainMenuGameMode.h" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -143,6 +151,7 @@
       <option name="presentableId" value="Default" />
       <updated>1744332787480</updated>
       <workItem from="1744332789573" duration="4998000" />
+      <workItem from="1745718408434" duration="5050000" />
     </task>
     <servers />
   </component>

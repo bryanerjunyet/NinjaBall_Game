@@ -13,6 +13,8 @@ class ASpotsGameGameMode : public AGameModeBase
 
 public:
 	ASpotsGameGameMode();
+	virtual void BeginPlay() override;
+
 };
 
 

@@ -13,3 +13,12 @@ ASpotsGameGameMode::ASpotsGameGameMode()
 		DefaultPawnClass = PlayerPawnBPClass.Class;
 	}
 }
+
+void ASpotsGameGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeGameOnly());
+    GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(false);
+
+}
