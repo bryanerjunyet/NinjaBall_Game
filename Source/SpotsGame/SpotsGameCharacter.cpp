@@ -14,6 +14,10 @@
 #include "Enemy.h"
 #include "Interactable.h"
 #include "Kismet/GameplayStatics.h"
+#include "Goal.h"
+#include "GoalTarget.h"
+#include "EngineUtils.h"
+
 
 // #include "Blueprint/UserWidget.h"
 // #include "InGameUI.h"
@@ -107,6 +111,9 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::BananaKickStart, false);
 		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::BananaKickEnd, false);
 
+		EnhancedInputComponent->BindAction(GoalKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartGoalKick);
+
+
 
 	}
 	else
@@ -185,6 +192,67 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
     		InGameUI->UpdateValues();
     	}
     }
+
+	if (bQTEActive && TargetGoal)
+	{
+		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		float BestDist = 50.f; // Max screen hover range
+		FVector2D MousePos;
+		PC->GetMousePosition(MousePos.X, MousePos.Y);
+
+		FVector ClosestOffset;
+		bool bFound = false;
+
+		for (const FVector& Offset : TargetGoal->GoalKickOffsets)
+		{
+			FVector2D ScreenPos;
+			if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPos))
+			{
+				float Distance = FVector2D::Distance(MousePos, ScreenPos);
+				if (Distance < BestDist)
+				{
+					BestDist = Distance;
+					ClosestOffset = Offset;
+					bFound = true;
+				}
+			}
+		}
+
+		// If hovering, show indicator
+		if (bFound)
+		{
+			if (!CurrentGoalTarget && GoalTargetClass)
+			{
+				CurrentGoalTarget = CreateWidget<UUserWidget>(PC, GoalTargetClass);
+				if (CurrentGoalTarget)
+					CurrentGoalTarget->AddToViewport();
+			}
+
+			if (CurrentGoalTarget)
+			{
+				FVector2D ScreenPos;
+				UGameplayStatics::ProjectWorldToScreen(PC, ClosestOffset, ScreenPos);
+				Cast<UGoalTarget>(CurrentGoalTarget)->SetScreenPosition(ScreenPos);
+			}
+
+			// Handle mouse click
+			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))
+			{
+				SelectedTarget = ClosestOffset;
+				PerformGoalKick();
+				FinishGoalKick();
+			}
+		}
+		else
+		{
+			// Remove if no longer hovering
+			if (CurrentGoalTarget)
+			{
+				CurrentGoalTarget->RemoveFromParent();
+				CurrentGoalTarget = nullptr;
+			}
+		}
+	}
 
 }
 
@@ -379,6 +447,286 @@ void ASpotsGameCharacter::SprintEnd()
 		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
 		bIsSprinting = false;
 		GetWorld()->GetTimerManager().SetTimer(StaminaRegenHandle, this, &ASpotsGameCharacter::StartStaminaRegen, StaminaRefreshCooldown);
+	}
+}
+
+void ASpotsGameCharacter::StartGoalKick()
+{
+    if (bQTEActive) 
+    {
+        UE_LOG(LogTemp, Warning, TEXT("QTE already active"));
+        return;
+    }
+
+    // Find closest goal
+    AGoal* ClosestGoal = nullptr;
+    float MinDist = FLT_MAX;
+    for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+    {
+        float Dist = FVector::Dist(GetActorLocation(), (*It)->GetActorLocation());
+        if (Dist < MinDist)
+        {
+            MinDist = Dist;
+            ClosestGoal = *It;
+        }
+    }
+
+    // Debug: Show all goals in world
+    for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+    {
+        DrawDebugSphere(GetWorld(), (*It)->GetActorLocation(), 100.f, 12, FColor::Silver, false, 5.f);
+    }
+
+    // Check distance
+    if (!ClosestGoal || MinDist > 2500.f) 
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No goal nearby (Distance: %.0f)"), MinDist);
+        DrawDebugSphere(GetWorld(), GetActorLocation(), 2500.f, 32, FColor::Red, false, 5.f);
+        return;
+    }
+
+    // Debug: Show distance to goal
+    DrawDebugLine(GetWorld(), GetActorLocation(), ClosestGoal->GetActorLocation(), 
+        FColor::Yellow, false, 5.f, 0, 2.f);
+
+    // Check facing
+    FVector ToGoal = (ClosestGoal->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+    float DotToGoal = FVector::DotProduct(GetActorForwardVector(), ToGoal);
+    if (DotToGoal < 0.3f)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Not facing goal (Dot: %.2f)"), DotToGoal);
+        DrawDebugDirectionalArrow(GetWorld(), GetActorLocation(), 
+            GetActorLocation() + GetActorForwardVector() * 500.f, 
+            100.f, FColor::Red, false, 5.f, 0, 2.f);
+        DrawDebugDirectionalArrow(GetWorld(), GetActorLocation(), 
+            GetActorLocation() + ToGoal * 500.f, 
+            100.f, FColor::Blue, false, 5.f, 0, 2.f);
+        return;
+    }
+
+    // Find nearest ball
+    ABall* NearestBall = nullptr;
+    float BallDist = FLT_MAX;
+    TArray<FHitResult> Hits;
+    FCollisionShape Sphere = FCollisionShape::MakeSphere(300);
+    GetWorld()->SweepMultiByChannel(Hits, GetActorLocation(), GetActorLocation(), 
+        GetActorQuat(), ECC_WorldDynamic, Sphere);
+
+    // Debug: Show ball detection sphere
+    DrawDebugSphere(GetWorld(), GetActorLocation(), 300.f, 16, FColor::Green, false, 5.f);
+
+    for (const FHitResult& Hit : Hits)
+    {
+        if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
+        {
+            float Dist = FVector::Dist(GetActorLocation(), Ball->GetActorLocation());
+            if (Dist < BallDist)
+            {
+                BallDist = Dist;
+                NearestBall = Ball;
+            }
+        }
+    }
+
+    if (!NearestBall)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No ball nearby"));
+        return;
+    }
+
+    // Debug: Show ball position
+    DrawDebugSphere(GetWorld(), NearestBall->GetActorLocation(), 50.f, 12, FColor::Cyan, false, 5.f);
+
+    // Check if ball is in front
+    FVector ToBall = (NearestBall->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+    float DotToBall = FVector::DotProduct(GetActorForwardVector(), ToBall);
+    if (DotToBall < 0.2f)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Ball not in front (Dot: %.2f)"), DotToBall);
+        DrawDebugDirectionalArrow(GetWorld(), GetActorLocation(), 
+            GetActorLocation() + GetActorForwardVector() * 300.f, 
+            100.f, FColor::Red, false, 5.f, 0, 2.f);
+        DrawDebugDirectionalArrow(GetWorld(), GetActorLocation(), 
+            GetActorLocation() + ToBall * 300.f, 
+            100.f, FColor::Orange, false, 5.f, 0, 2.f);
+        return;
+    }
+
+    // All checks passed - activate QTE
+    TargetGoal = ClosestGoal;
+    bQTEActive = true;
+
+    // SUCCESS DEBUG VISUALS
+    // 1. Big green sphere at player location
+    DrawDebugSphere(GetWorld(), GetActorLocation(), 100.f, 16, FColor::Green, false, 5.f);
+    
+    // 2. Line to goal
+    DrawDebugLine(GetWorld(), GetActorLocation(), TargetGoal->GetActorLocation(), 
+        FColor::Green, false, 5.f, 0, 5.f);
+    
+    // 3. Line to ball
+    DrawDebugLine(GetWorld(), GetActorLocation(), NearestBall->GetActorLocation(), 
+        FColor::Emerald, false, 5.f, 0, 5.f);
+    
+    // 4. Forward vector
+    DrawDebugDirectionalArrow(GetWorld(), GetActorLocation(), 
+        GetActorLocation() + GetActorForwardVector() * 500.f, 
+        100.f, FColor::Green, false, 5.f, 0, 5.f);
+    
+    // 5. Message on screen
+    GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, 
+        TEXT("GOAL KICK QTE ACTIVATED!"));
+
+    if (CurrentGoalTarget)
+    {
+        CurrentGoalTarget->RemoveFromParent();
+        CurrentGoalTarget = nullptr;
+    }
+
+    GetWorldTimerManager().SetTimer(QTETimerHandle, this, &ASpotsGameCharacter::FinishGoalKick, 1.5f, false);
+
+    // Delay slow-mo slightly to allow UI to update
+    FTimerHandle DelayHandle;
+    GetWorld()->GetTimerManager().SetTimer(DelayHandle, [this]()
+    {
+        UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 0.2f);
+        
+        // Additional success debug when slow-mo starts
+        if (TargetGoal)
+        {
+            // Show all target positions
+            for (const FVector& Offset : TargetGoal->GoalKickOffsets)
+            {
+                DrawDebugSphere(GetWorld(), Offset, 20.f, 12, FColor::Magenta, false, 5.f);
+            }
+        }
+    }, 0.05f, false);
+	
+	// if (bQTEActive) return;
+	//
+	// AGoal* ClosestGoal = nullptr;
+	// float MinDist = FLT_MAX;
+	// for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+	// {
+	// 	AGoal* Goal = *It;
+	// 	float Dist = FVector::Dist(GetActorLocation(), Goal->GetActorLocation());
+	// 	if (Dist < MinDist)
+	// 	{
+	// 		MinDist = Dist;
+	// 		ClosestGoal = Goal;
+	// 	}
+	// }
+	//
+	// // 🧠 Check: Don't activate if no goal found
+	// if (!ClosestGoal || MinDist > 2000.f) return;
+	//
+	// // ✅ Check: Only activate if player can see the goal
+	// FVector Forward = GetActorForwardVector();
+	// FVector ToGoal = (ClosestGoal->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+	// if (FVector::DotProduct(Forward, ToGoal) < 0.5f) return; // Not in front
+	//
+	// // ✅ Check: Is there a ball in front?
+	// bool bHasBall = false;
+	// FVector Location = GetActorLocation() + GetActorForwardVector() * 300;
+	// TArray<FHitResult> Hits;
+	// FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
+	// GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
+	//
+	// for (const FHitResult& Hit : Hits)
+	// {
+	// 	if (Cast<ABall>(Hit.GetActor()))
+	// 	{
+	// 		bHasBall = true;
+	// 		break;
+	// 	}
+	// }
+	// if (!bHasBall) return;
+	//
+	// // ✅ Activate QTE
+	// TargetGoal = ClosestGoal;
+	// bQTEActive = true;
+	//
+	// // ✅ Spawn indicator immediately (in Tick)
+	// if (CurrentGoalTarget)
+	// {
+	// 	CurrentGoalTarget->RemoveFromParent();
+	// 	CurrentGoalTarget = nullptr;
+	// }
+	//
+	// // ✅ Set short QTE duration (1.5s)
+	// GetWorldTimerManager().SetTimer(QTETimerHandle, this, &ASpotsGameCharacter::FinishGoalKick, 1.5f, false);
+	//
+	// // ✅ Apply slow-mo AFTER widgets can appear
+	// FTimerHandle DelayHandle;
+	// GetWorld()->GetTimerManager().SetTimer(DelayHandle, [this]()
+	// {
+	// 	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 0.2f);
+	// }, 0.05f, false); // Give widgets a tiny frame to load
+	//
+
+
+}
+
+void ASpotsGameCharacter::FinishGoalKick()
+{
+	bQTEActive = false;
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+
+	if (CurrentGoalTarget)
+	{
+		CurrentGoalTarget->RemoveFromParent();
+		CurrentGoalTarget = nullptr;
+	}
+
+	GetWorldTimerManager().ClearTimer(QTETimerHandle);
+}
+
+FVector ASpotsGameCharacter::GetHoveredGoalTarget()
+{
+	if (!TargetGoal) return FVector::ZeroVector;
+
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	FVector2D MousePos;
+	PC->GetMousePosition(MousePos.X, MousePos.Y);
+
+	float BestDist = 50.f;
+	FVector ClosestOffset = FVector::ZeroVector;
+	bool bFound = false;
+
+	for (const FVector& Offset : TargetGoal->GoalKickOffsets)
+	{
+		FVector2D ScreenPos;
+		if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPos))
+		{
+			float Dist = FVector2D::Distance(MousePos, ScreenPos);
+			if (Dist < BestDist)
+			{
+				BestDist = Dist;
+				ClosestOffset = Offset;
+				bFound = true;
+			}
+		}
+	}
+
+	return bFound ? ClosestOffset : FVector::ZeroVector;
+}
+
+void ASpotsGameCharacter::PerformGoalKick()
+{
+	// Kick to SelectedTarget
+	FVector Location = GetActorLocation() + GetActorForwardVector() * 200;
+	TArray<FHitResult> Hits;
+	FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
+	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
+
+	for (FHitResult Hit : Hits)
+	{
+		if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
+		{
+			FVector Dir = (SelectedTarget - Ball->GetActorLocation()).GetSafeNormal();
+			Ball->BallMesh->AddImpulse(Dir * KickPower, NAME_None, true);
+			break;
+		}
 	}
 }
 

@@ -48,6 +48,10 @@ class ASpotsGameCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* GoalKickAction;
+
+	
 public:
 	ASpotsGameCharacter();
 
@@ -147,6 +151,25 @@ public:
 	float CurrentKickCharge = 0;
 	bool bIsChargingKick = false;
 	bool bIsLeftKick = false;
+
+	UFUNCTION()
+		void StartGoalKick();
+	UFUNCTION()
+		void FinishGoalKick();
+
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<UUserWidget> GoalTargetClass;
+	UPROPERTY()
+		class AGoal* TargetGoal = nullptr;
+
+	UUserWidget* CurrentGoalTarget = nullptr;
+
+	FTimerHandle QTETimerHandle;
+	bool bQTEActive = false;
+	FVector SelectedTarget;
+
+	FVector GetHoveredGoalTarget(); 
+	void PerformGoalKick();        
 	
 protected:
 

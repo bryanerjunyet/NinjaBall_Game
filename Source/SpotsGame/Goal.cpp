@@ -19,7 +19,7 @@ AGoal::AGoal()
 }
 
 void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 BodyIndex, bool bSweep, const FHitResult& Hit)
+                           int32 BodyIndex, bool bSweep, const FHitResult& Hit)
 {
 	if (OtherActor && OtherActor != this)
 	{
@@ -56,6 +56,21 @@ void AGoal::BeginPlay()
 	Super::BeginPlay();
 	Collider->OnComponentBeginOverlap.AddDynamic(this, &AGoal::OnBeginOverlap);
 
+	// Horizontal 4x2 arrangement (4 positions across, 2 heights)
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 200)); // Left High
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 200)); // Left-Center High
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 200)); // Right-Center High
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 200)); // Right High
+
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 100)); // Left Low
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 100)); // Left-Center Low
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 100)); // Right-Center Low
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 100)); // Right Low
+	
+	for (const FVector& Offset : GoalKickOffsets)
+	{
+		DrawDebugSphere(GetWorld(), Offset, 15.f, 12, FColor::Red, false, 100, 0, 2.f);
+	}
 }
 
 // Called every frame

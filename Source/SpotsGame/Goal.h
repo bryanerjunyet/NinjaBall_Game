@@ -26,6 +26,9 @@ public:
 		TSubclassOf<ABall> BallClass;
 	UPROPERTY(EditAnywhere)
 		FVector BallSpawn;
+
+	UPROPERTY(EditAnywhere)
+		TArray<FVector> GoalKickOffsets;
 	
 	UFUNCTION()
 		void OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bSweep, const FHitResult& Hit);
