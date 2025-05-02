@@ -67,10 +67,10 @@ void AGoal::BeginPlay()
 	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 100)); // Right-Center Low
 	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 100)); // Right Low
 	
-	for (const FVector& Offset : GoalKickOffsets)
-	{
-		DrawDebugSphere(GetWorld(), Offset, 15.f, 12, FColor::Red, false, 100, 0, 2.f);
-	}
+	// for (const FVector& Offset : GoalKickOffsets)
+	// {
+	// 	DrawDebugSphere(GetWorld(), Offset, 15.f, 12, FColor::Red, false, 100, 0, 2.f);
+	// }
 }
 
 // Called every frame

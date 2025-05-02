@@ -169,7 +169,9 @@ public:
 	FVector SelectedTarget;
 
 	FVector GetHoveredGoalTarget(); 
-	void PerformGoalKick();        
+	void PerformGoalKick();
+	FVector CalculateProjectileVelocity(const FVector& StartPos, const FVector& TargetPos);
+	void DrawProjectileArc(FVector StartPos, FVector Velocity, float TimeStep, float TotalTime);
 	
 protected:
 
