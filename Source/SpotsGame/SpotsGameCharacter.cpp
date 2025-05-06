@@ -160,6 +160,17 @@ void ASpotsGameCharacter::ReduceStamina(float Amount)
 	}
 }
 
+void ASpotsGameCharacter::StartStun()
+{
+	bIsStunned = true;
+	GetWorld()->GetTimerManager().SetTimer(StunHandle, this, &ASpotsGameCharacter::EndStun, 2);
+}
+
+void ASpotsGameCharacter::EndStun()
+{
+	bIsStunned = false; 
+}
+
 void ASpotsGameCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -658,7 +669,7 @@ void ASpotsGameCharacter::Move(const FInputActionValue& Value)
 	// input is a Vector2D
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
-	if (Controller != nullptr)
+	if (Controller != nullptr && !bIsStunned)
 	{
 		// find out which way is forward
 		const FRotator Rotation = Controller->GetControlRotation();
