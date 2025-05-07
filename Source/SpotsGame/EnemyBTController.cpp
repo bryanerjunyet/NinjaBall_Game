@@ -5,6 +5,10 @@
 #include "Ball.h"
 #include "SpotsGameState.h"
 #include "SpotsGameCharacter.h"
+#include "EngineUtils.h"
+#include "Goal.h"
+#include "ProfilingDebugging/CookStats.h"
+
 
 AEnemyBTController::AEnemyBTController()
 {
@@ -49,6 +53,124 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 	{
 		BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
 	}
+
+
+	// Find closest goal to the player
+	AGoal* ClosestGoal = nullptr;
+	float MinDist = FLT_MAX;
+
+	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
+	{
+		if (TargetPlayer && *It)
+		{
+			float Dist = FVector::Dist(TargetPlayer->GetActorLocation(), It->GetActorLocation());
+			if (Dist < MinDist)
+			{
+				MinDist = Dist;
+				ClosestGoal = *It;
+			}
+		}
+	}
+
+	if (ClosestGoal)
+	{
+		BlackboardComponent->SetValueAsVector("GoalLocation", ClosestGoal->GetActorLocation());
+	}
+
+	// Improved: use SweepMultiByChannel to detect ball possession
+	if (TargetPlayer && TargetBall)
+	{
+		TArray<FHitResult> OutHits;
+		FCollisionQueryParams Params;
+
+		bool bHit = GetWorld()->SweepMultiByChannel(
+			OutHits,
+			TargetPlayer->GetActorLocation(),
+			TargetPlayer->GetActorLocation(),
+			FQuat::Identity,
+			ECC_Pawn,
+			FCollisionShape::MakeSphere(200.f),
+			Params
+		);
+
+		bool bHasBall = false;
+		for (const FHitResult& Hit : OutHits)
+		{
+			if (Hit.GetActor() && Hit.GetActor() == TargetBall)
+			{
+				bHasBall = true;
+				break;
+			}
+		}
+
+		BlackboardComponent->SetValueAsBool("PlayerHasBall", bHasBall);
+	}
+
+	// Check if enemy is in front of the goal
+	if (GetPawn() && ClosestGoal)
+	{
+		FVector EnemyLocation = GetPawn()->GetActorLocation();
+		FVector GoalLocation = ClosestGoal->GetActorLocation();
+
+		FVector GoalToEnemy = (EnemyLocation - GoalLocation).GetSafeNormal();
+		FVector EnemyForward = GetPawn()->GetActorForwardVector();
+
+		float Dot = FVector::DotProduct(EnemyForward, GoalToEnemy);
+		bool bIsInFront = Dot > 0.7f;
+		BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
+	}
+	
+	// if (TargetPlayer && TargetBall)
+	// {
+	// 	// 1. Check if player is holding the ball
+	// 	bool bPlayerHasBall = FVector::Dist(TargetPlayer->GetActorLocation(), TargetBall->GetActorLocation()) < 100.0f;
+	// 	BlackboardComponent->SetValueAsBool("PlayerHasBall", bPlayerHasBall);
+	//
+	// 	// 2. Check if player is heading toward the goal
+	// 	FVector PlayerForward = TargetPlayer->GetActorForwardVector();
+	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
+	// 	FVector PlayerToGoal = (GoalLocation - TargetPlayer->GetActorLocation()).GetSafeNormal();
+	// 	float DotToGoal = FVector::DotProduct(PlayerForward, PlayerToGoal);
+	//
+	// 	bool bHeadingToGoal = DotToGoal > 0.7f;
+	// 	BlackboardComponent->SetValueAsBool("PlayerHeadingToGoal", bHeadingToGoal);
+	// }
+	//
+	// // 3. Is the enemy in front of the goal
+	// if (GetPawn())
+	// {
+	// 	FVector EnemyLocation = GetPawn()->GetActorLocation();
+	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
+	//
+	// 	FVector GoalToEnemy = (EnemyLocation - GoalLocation).GetSafeNormal();
+	// 	FVector EnemyForward = GetPawn()->GetActorForwardVector();
+	//
+	// 	float Dot = FVector::DotProduct(EnemyForward, GoalToEnemy);
+	// 	bool bIsInFront = Dot > 0.7f;
+	// 	BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
+	// }
+
+
+
+
+
+
+	
+	// if (GetPawn())
+	// {
+	// 	FVector EnemyLocation = GetPawn()->GetActorLocation();
+	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
+	//
+	// 	FVector GoalToEnemy = (EnemyLocation - GoalLocation).GetSafeNormal();
+	// 	FVector EnemyForward = GetPawn()->GetActorForwardVector();
+	//
+	// 	float Dot = FVector::DotProduct(EnemyForward, GoalToEnemy);
+	//
+	// 	// If dot > 0.7, it means the goal is behind the enemy, so the enemy is in front of it
+	// 	bool bIsInFront = Dot > 0.7f;
+	// 	BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
+	// }
+
 }
 
 FRotator AEnemyBTController::GetControlRotation() const
@@ -72,29 +194,45 @@ void AEnemyBTController::GenerateNewRandomLocation()
 
 void AEnemyBTController::OnSensesUpdated(const TArray<AActor*>& UpdatedActors)
 {
-	TargetPlayer = nullptr;
-	BlackboardComponent->SetValueAsBool("ChasePlayer", false);
+	UAIPerceptionComponent* PerceptionComp = GetPerceptionComponent();
+	if (!PerceptionComp) return;
 
+	// Check if we still see the player
+	TArray<AActor*> PerceivedActors;
+	PerceptionComp->GetCurrentlyPerceivedActors(UAISense_Sight::StaticClass(), PerceivedActors);
+
+	TargetPlayer = nullptr;
 	TargetBall = nullptr;
-	BlackboardComponent->SetValueAsBool("ChaseBall", false);
-	
-	for(AActor* Actor : UpdatedActors)
+
+	for (AActor* Actor : PerceivedActors)
 	{
-		if(APawn* SensedPawn = Cast<APawn>(Actor))
+		if (APawn* SensedPawn = Cast<APawn>(Actor))
 		{
-			if(SensedPawn->IsPlayerControlled())
+			if (SensedPawn->IsPlayerControlled())
 			{
 				TargetPlayer = SensedPawn;
 				BlackboardComponent->SetValueAsBool("ChasePlayer", true);
 				BlackboardComponent->SetValueAsVector("PlayerPosition", TargetPlayer->GetActorLocation());
 			}
 		}
+
 		if (ABall* SensedBall = Cast<ABall>(Actor))
 		{
 			TargetBall = SensedBall;
 			BlackboardComponent->SetValueAsBool("ChaseBall", true);
 			BlackboardComponent->SetValueAsVector("BallPosition", TargetBall->GetActorLocation());
 		}
+	}
+
+	// If either is not perceived anymore, set their blackboard values to false
+	if (!TargetPlayer)
+	{
+		BlackboardComponent->SetValueAsBool("ChasePlayer", false);
+	}
+
+	if (!TargetBall)
+	{
+		BlackboardComponent->SetValueAsBool("ChaseBall", false);
 	}
 }
 

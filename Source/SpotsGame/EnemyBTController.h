@@ -27,7 +27,7 @@ public:
 	
     UFUNCTION()
     void OnSensesUpdated(const TArray<AActor*>& UpdatedActors);
-
+	
 	UPROPERTY(EditAnywhere)
 		float SightRadius = 500;
 	UPROPERTY(EditAnywhere)
