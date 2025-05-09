@@ -90,6 +90,9 @@ public:
 	bool bIsStunned = false;
 	FTimerHandle StunHandle;
 
+	UPROPERTY()
+	bool bPlayerKicks = false;
+
 	
 	// Kick & sprint actions
 	UPROPERTY(EditAnywhere)

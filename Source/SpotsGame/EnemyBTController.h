@@ -29,13 +29,13 @@ public:
     void OnSensesUpdated(const TArray<AActor*>& UpdatedActors);
 	
 	UPROPERTY(EditAnywhere)
-		float SightRadius = 500;
+		float SightRadius = 1200;
 	UPROPERTY(EditAnywhere)
-		float SightAge = 3.5;
+		float SightAge = 5;
 	UPROPERTY(EditAnywhere)
-		float LoseSightRadius = SightRadius + 50;
+		float LoseSightRadius = SightRadius + 200;
 	UPROPERTY(EditAnywhere)
-		float FieldOfView = 45;
+		float FieldOfView = 130;
 	UPROPERTY(EditAnywhere)
 		float PatrolDistance = 2000;
 	UPROPERTY(EditAnywhere)

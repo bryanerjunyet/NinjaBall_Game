@@ -23,6 +23,9 @@ public:
 	UPROPERTY(EditAnywhere)
 		float RagdollTime = 5;
 	FTimerHandle RagdollTimerHandle;
+	
+	UPROPERTY()
+		class ASpotsGameCharacter* RagdollBy = nullptr;
 
 	UPROPERTY()
 		UBoxComponent* SpawnerBounds;

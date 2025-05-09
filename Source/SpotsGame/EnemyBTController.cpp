@@ -34,6 +34,17 @@ void AEnemyBTController::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (SightConfiguration && GetPerceptionComponent())
+	{
+		SightConfiguration->SightRadius = SightRadius;
+		SightConfiguration->LoseSightRadius = LoseSightRadius;
+		SightConfiguration->PeripheralVisionAngleDegrees = FieldOfView;
+		SightConfiguration->SetMaxAge(SightAge);
+
+		GetPerceptionComponent()->ConfigureSense(*SightConfiguration);
+		GetPerceptionComponent()->SetDominantSense(SightConfiguration->GetSenseImplementation());
+	}
+
 	NavigationSystem = Cast<UNavigationSystemV1>(GetWorld()->GetNavigationSystem());
 	UseBlackboard(AIBlackboard, BlackboardComponent);
 	RunBehaviorTree(BehaviourTree);
@@ -82,24 +93,28 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 	{
 		TArray<FHitResult> OutHits;
 		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(TargetPlayer);
 
 		bool bHit = GetWorld()->SweepMultiByChannel(
 			OutHits,
 			TargetPlayer->GetActorLocation(),
 			TargetPlayer->GetActorLocation(),
 			FQuat::Identity,
-			ECC_Pawn,
-			FCollisionShape::MakeSphere(200.f),
+			ECC_Pawn, 
+			FCollisionShape::MakeSphere(100.f), 
 			Params
 		);
 
 		bool bHasBall = false;
-		for (const FHitResult& Hit : OutHits)
+		if (bHit)
 		{
-			if (Hit.GetActor() && Hit.GetActor() == TargetBall)
+			for (const FHitResult& Hit : OutHits)
 			{
-				bHasBall = true;
-				break;
+				if (Hit.GetActor() && Hit.GetActor() == TargetBall)
+				{
+					bHasBall = true;
+					break;
+				}
 			}
 		}
 

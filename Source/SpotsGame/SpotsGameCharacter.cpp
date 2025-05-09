@@ -334,6 +334,7 @@ void ASpotsGameCharacter::Kick()
 					LaunchDirection += FVector::UpVector;
 					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
 					Ball->LastTouch = this;
+					bPlayerKicks = true;
 				}
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
@@ -361,6 +362,8 @@ void ASpotsGameCharacter::Kick()
 			}
 		}
 	}
+	bPlayerKicks = false;
+
 
 }
 
@@ -373,6 +376,8 @@ void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 	{
 		InGameUI->UpdateValues();
 	}
+	bPlayerKicks = true;
+
 }
 
 
@@ -436,6 +441,9 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 	{
 		InGameUI->UpdateValues();
 	}
+
+	bPlayerKicks = false;
+
 }
 
 void ASpotsGameCharacter::SprintStart()
@@ -463,6 +471,8 @@ void ASpotsGameCharacter::SprintEnd()
 
 void ASpotsGameCharacter::StartGoalKick()
 {
+
+	bPlayerKicks = true;
 
 	if (bQTEActive) return;
 	
@@ -551,6 +561,8 @@ void ASpotsGameCharacter::FinishGoalKick()
 	}
 
 	GetWorldTimerManager().ClearTimer(QTETimerHandle);
+	bPlayerKicks = false;
+
 }
 
 FVector ASpotsGameCharacter::GetHoveredGoalTarget()
@@ -618,6 +630,7 @@ void ASpotsGameCharacter::PerformGoalKick()
             // Apply the calculated velocity
             Ball->BallMesh->SetPhysicsLinearVelocity(LaunchVelocity, false);
             Ball->LastTouch = this;
+
         	
             break;
         }
