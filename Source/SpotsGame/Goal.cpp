@@ -4,6 +4,7 @@
 #include "Goal.h"
 #include "SpotsGameState.h"
 #include "SpotsGameCharacter.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -43,6 +44,12 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
 					}
 				}
 				Ball->Destroy();
+
+				if (GoalSound)
+				{
+					UGameplayStatics::PlaySoundAtLocation(this, GoalSound, GetActorLocation());
+				}
+				
 				GetWorld()->SpawnActor(BallClass, &BallSpawn);
 			}
 		}

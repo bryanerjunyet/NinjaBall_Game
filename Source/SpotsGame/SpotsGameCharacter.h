@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 #include "InGameUI.h"
 #include "HitTextUI.h"
+#include "Ball.h"
 #include "SpotsGameCharacter.generated.h"
 
 UENUM(BlueprintType)
@@ -56,9 +57,6 @@ class ASpotsGameCharacter : public ACharacter
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* GoalKickAction;
 
 	
 public:
@@ -161,6 +159,8 @@ public:
 	UFUNCTION()
 		void SprintEnd();
 
+	UPROPERTY(EditAnywhere)
+	USoundBase* KickSound;
 	
 	// Use action
 	UPROPERTY(EditAnywhere)
@@ -210,6 +210,12 @@ public:
 	bool bIsChargingKick = false;
 	bool bIsLeftKick = false;
 
+	UPROPERTY(EditAnywhere)
+	USoundBase* BananaKickSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* GoalKickAction;
+	
 	UFUNCTION()
 		void StartGoalKick();
 	UFUNCTION()
@@ -240,6 +246,35 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	USoundBase* FireKickSound;
+
+	// Add dash kick functtion
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* DashKickAction;
+
+	UPROPERTY(EditAnywhere)
+	float DashDistance = 700.f;
+
+	UPROPERTY(EditAnywhere)
+	float DashDuration = 0.3f;
+
+	UPROPERTY(EditAnywhere)
+	float BallAttachDistance = 100.f; 
+
+	UPROPERTY()
+	bool bIsDashing = false;
+
+	UPROPERTY()
+	FTimerHandle DashTimerHandle;
+
+	UPROPERTY()
+	ABall* CurrentlyAttachedBall = nullptr;
+
+	// Dash kick function
+	UFUNCTION()
+	void DashKick();
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* DashSound;
 	
 protected:
 

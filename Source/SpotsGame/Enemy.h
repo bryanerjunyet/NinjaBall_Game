@@ -31,6 +31,9 @@ public:
 	UFUNCTION()
 		void StopRagdoll();
 
+	UPROPERTY(EditAnywhere)
+		USoundBase* RagdollSound;
+
 	UFUNCTION()
 		void ExplodeAway(FVector ExplosionOrigin, float ExplosionForce);
 

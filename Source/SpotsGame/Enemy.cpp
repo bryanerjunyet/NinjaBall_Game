@@ -43,6 +43,11 @@ void AEnemy::Ragdoll()
 	GetMesh()->SetCollisionProfileName("Ragdoll");
 	GetMesh()->SetSimulatePhysics(true);
 	GetCapsuleComponent()->SetCollisionProfileName("NoCollision");
+
+	if (RagdollSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, RagdollSound, GetActorLocation());
+	}	
 	GetWorld()->GetTimerManager().SetTimer(RagdollTimerHandle, this, &AEnemy::StopRagdoll, RagdollTime);
 }
 

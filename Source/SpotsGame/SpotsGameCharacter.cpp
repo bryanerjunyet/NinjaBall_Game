@@ -134,6 +134,8 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		// Fire kick
 		EnhancedInputComponent->BindAction(FireKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::FireKick);
 
+		// Dash kick
+		EnhancedInputComponent->BindAction(DashKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::DashKick);
 
 
 	}
@@ -407,6 +409,10 @@ void ASpotsGameCharacter::Kick()
 					Ball->BallMesh->AddImpulse(LaunchDirection*KickPower);
 					Ball->LastTouch = this;
 					bPlayerKicks = true;
+					if (KickSound)
+					{
+						UGameplayStatics::PlaySoundAtLocation(this, KickSound, GetActorLocation());
+					}	
 				}
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
@@ -440,6 +446,110 @@ void ASpotsGameCharacter::Kick()
 	bPlayerKicks = false;
 
 
+}
+
+void ASpotsGameCharacter::DashKick()
+{
+    // Only allow dash kick if in wind ninja skin
+    if (CurrentNinjaType != ENinjaType::Wind || bIsDashing)
+    {
+        return;
+    }
+
+    // Check if there's a ball in front of the player
+    FVector StartLocation = GetActorLocation();
+    FVector EndLocation = StartLocation + GetActorForwardVector() * BallAttachDistance;
+    
+    TArray<FHitResult> Hits;
+    FCollisionShape Sphere = FCollisionShape::MakeSphere(100.f); // Adjust sphere radius as needed
+    bool bHit = GetWorld()->SweepMultiByChannel(
+        Hits,
+        StartLocation,
+        EndLocation,
+        FQuat::Identity,
+        ECC_WorldDynamic,
+        Sphere
+    );
+
+    ABall* NearbyBall = nullptr;
+    if (bHit)
+    {
+        for (FHitResult Hit : Hits)
+        {
+            NearbyBall = Cast<ABall>(Hit.GetActor());
+            if (NearbyBall)
+            {
+                break;
+            }
+        }
+    }
+
+    // Attach ball if found
+    if (NearbyBall)
+    {
+        // Disable ball physics temporarily
+        NearbyBall->BallMesh->SetSimulatePhysics(false);
+        
+        // Attach to player (in front)
+        FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, false);
+        NearbyBall->AttachToComponent(GetMesh(), Rules, FName("hand_r")); // Or create a socket in front of character
+        
+        // Store reference to attached ball
+        CurrentlyAttachedBall = NearbyBall;
+    }
+
+    // Start dash
+    bIsDashing = true;
+    
+    // Calculate dash destination
+    FVector DashDirection = GetActorForwardVector();
+    FVector DashTarget = GetActorLocation() + DashDirection * DashDistance;
+
+    // Perform dash (we'll use a timer for smooth movement)
+    float DashTimeElapsed = 0.f;
+    FVector DashStartLocation = GetActorLocation();
+    
+    GetWorld()->GetTimerManager().SetTimer(
+        DashTimerHandle,
+        [this, DashStartLocation, DashTarget, DashTimeElapsed]() mutable
+        {
+            DashTimeElapsed += GetWorld()->GetDeltaSeconds();
+            float Alpha = FMath::Clamp(DashTimeElapsed / DashDuration, 0.f, 1.f);
+            
+            // Smooth interpolation (ease out)
+            Alpha = FMath::Sin(Alpha * PI * 0.5f);
+            
+            FVector NewLocation = FMath::Lerp(DashStartLocation, DashTarget, Alpha);
+            SetActorLocation(NewLocation, true); // Sweep to avoid clipping through walls
+            
+            if (Alpha >= 1.f)
+            {
+                // Dash complete
+                bIsDashing = false;
+                GetWorld()->GetTimerManager().ClearTimer(DashTimerHandle);
+                
+                // Release ball if attached
+                if (CurrentlyAttachedBall)
+                {
+                    CurrentlyAttachedBall->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+                    CurrentlyAttachedBall->BallMesh->SetSimulatePhysics(true);
+                    
+                    // Apply forward momentum to ball
+                    FVector LaunchDirection = GetActorForwardVector();
+                    CurrentlyAttachedBall->BallMesh->AddImpulse(LaunchDirection*1000, NAME_None, true);
+                    
+                    CurrentlyAttachedBall = nullptr;
+                }
+            }
+        },
+        GetWorld()->GetDeltaSeconds(),
+        true
+    );
+	
+	if (DashSound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, DashSound, GetActorLocation());
+    }
 }
 
 void ASpotsGameCharacter::FireKick()
@@ -557,6 +667,11 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 				Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
 
 				Ball->LastTouch = this;
+
+				if (BananaKickSound)
+				{
+					UGameplayStatics::PlaySoundAtLocation(this, BananaKickSound, GetActorLocation());
+				}
 			}
 		}
 	}

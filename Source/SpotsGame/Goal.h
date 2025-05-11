@@ -29,6 +29,9 @@ public:
 
 	UPROPERTY(EditAnywhere)
 		TArray<FVector> GoalKickOffsets;
+
+	UPROPERTY(EditAnywhere)
+		USoundBase* GoalSound;
 	
 	UFUNCTION()
 		void OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bSweep, const FHitResult& Hit);
