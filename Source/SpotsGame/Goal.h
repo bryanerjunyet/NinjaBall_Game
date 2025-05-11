@@ -17,6 +17,9 @@ class SPOTSGAME_API AGoal : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AGoal();
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minimap")
+	class UPaperSprite* GoalMarkerSprite;
 	
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* GoalMesh;

@@ -16,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Goal.h"
 #include "GoalTarget.h"
+#include "MiniMapCamera.h"
 #include "EngineUtils.h"
 
 
@@ -73,6 +74,10 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
+
+	// Create minimap marker component
+	MinimapMarker = CreateDefaultSubobject<UMiniMapMarkerComponent>(TEXT("MinimapMarker"));
+	MinimapMarker->SetupAttachment(RootComponent);
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -210,6 +215,25 @@ void ASpotsGameCharacter::BeginPlay()
 		InGameUI->Player = this;
 		InGameUI->UpdateValues();
 		InGameUI->AddToViewport();
+	}
+
+	// Minimap marker
+	if (MinimapMarker)
+	{
+		// You'll need to set these assets in the editor or load them programmatically
+		MinimapMarker->SetupMarker(PlayerMarkerSprite, FVector2D(32.f, 32.f), true);
+        
+		// Register with minimap camera
+		TArray<AActor*> MiniMapCameras;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMiniMapCamera::StaticClass(), MiniMapCameras);
+		if (MiniMapCameras.Num() > 0)
+		{
+			AMiniMapCamera* MiniMapCamera = Cast<AMiniMapCamera>(MiniMapCameras[0]);
+			if (MiniMapCamera)
+			{
+				MiniMapCamera->RegisterMinimapMarker(MinimapMarker);
+			}
+		}
 	}
 }
 
