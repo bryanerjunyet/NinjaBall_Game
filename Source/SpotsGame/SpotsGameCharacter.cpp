@@ -339,23 +339,26 @@ void ASpotsGameCharacter::Kick()
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
 				{
-					Enemy->Ragdoll();
-					FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
-					LaunchDirection.Normalize();
-					LaunchDirection *= 3;
-					LaunchDirection += FVector::UpVector;
-					Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
-
-					if (!HitEnemies.Contains(Enemy))
+					if (bPlayerKicks == false)
 					{
-						HitEnemies.Add(Enemy);
-						if (HitTextClass)
+						Enemy->Ragdoll();
+						FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
+						LaunchDirection.Normalize();
+						LaunchDirection *= 3;
+						LaunchDirection += FVector::UpVector;
+						Enemy->GetMesh()->AddImpulse(LaunchDirection*KickPower);
+
+						if (!HitEnemies.Contains(Enemy))
 						{
-							UHitTextUI* SpawnedHit = Cast<UHitTextUI>(CreateWidget(GetGameInstance(), HitTextClass));
-							UGameplayStatics::ProjectWorldToScreen(GetWorld()->GetFirstPlayerController(), Enemy->GetMesh()->GetComponentLocation(), SpawnedHit->CurrentLocation);
-							SpawnedHit->HitText->SetText(FText::FromString(SpawnedHit->WordList[FMath::RandRange(0, SpawnedHit->WordList.Num() - 1)]));
-							SpawnedHit->TargetLocation += SpawnedHit->CurrentLocation;
-							SpawnedHit->AddToViewport();
+							HitEnemies.Add(Enemy);
+							if (HitTextClass)
+							{
+								UHitTextUI* SpawnedHit = Cast<UHitTextUI>(CreateWidget(GetGameInstance(), HitTextClass));
+								UGameplayStatics::ProjectWorldToScreen(GetWorld()->GetFirstPlayerController(), Enemy->GetMesh()->GetComponentLocation(), SpawnedHit->CurrentLocation);
+								SpawnedHit->HitText->SetText(FText::FromString(SpawnedHit->WordList[FMath::RandRange(0, SpawnedHit->WordList.Num() - 1)]));
+								SpawnedHit->TargetLocation += SpawnedHit->CurrentLocation;
+								SpawnedHit->AddToViewport();
+							}
 						}
 					}
 				}

@@ -25,16 +25,16 @@ AEnemy::AEnemy()
 void AEnemy::Ragdoll()
 {
 	// Check if the player character exists and is performing a kick
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (PC)
-	{
-		ASpotsGameCharacter* PlayerCharacter = Cast<ASpotsGameCharacter>(PC->GetPawn());
-		if (PlayerCharacter && (PlayerCharacter->bPlayerKicks))
-		{
-			// Player performing some kick don't ragdoll
-			return;
-		}
-	}
+	// APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	// if (PC)
+	// {
+	// 	ASpotsGameCharacter* PlayerCharacter = Cast<ASpotsGameCharacter>(PC->GetPawn());
+	// 	if (PlayerCharacter && (PlayerCharacter->bPlayerKicks))
+	// 	{
+	// 		// Player performing some kick don't ragdoll
+	// 		return;
+	// 	}
+	// }
 	
 	if (Cast<AEnemyBTController>(GetController()))
 	{
