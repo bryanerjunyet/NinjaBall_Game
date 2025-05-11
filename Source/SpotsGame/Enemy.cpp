@@ -11,7 +11,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "SpotsGameCharacter.h"
-#include "MiniMapCamera.h"
 
 // Sets default values
 AEnemy::AEnemy()
@@ -131,22 +130,6 @@ void AEnemy::BeginPlay()
 	if (Spawner)
 	{
 		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
-	}
-
-	if (MinimapMarker && EnemyMarkerSprite)
-	{
-		MinimapMarker->SetupMarker(EnemyMarkerSprite, FVector2D(24.f, 24.f), true);
-        
-		// Register with minimap camera
-		TArray<AActor*> MiniMapCameras;
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMiniMapCamera::StaticClass(), MiniMapCameras);
-		if (MiniMapCameras.Num() > 0)
-		{
-			if (AMiniMapCamera* MiniMapCamera = Cast<AMiniMapCamera>(MiniMapCameras[0]))
-			{
-				MiniMapCamera->RegisterMinimapMarker(MinimapMarker);
-			}
-		}
 	}
 }
 

@@ -3,8 +3,6 @@
 
 #include "MiniMapCamera.h"
 #include "Components/SceneCaptureComponent2D.h"
-#include "PaperSpriteComponent.h"
-#include "MiniMapMarkerComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
 
 // Sets default values
@@ -56,52 +54,6 @@ void AMiniMapCamera::Tick(float DeltaTime)
 		FRotator PlayerRotation = TargetActor->GetActorRotation();
 		FRotator NewRotation = FRotator(-90.f, PlayerRotation.Yaw, 0.f);
 		SetActorRotation(NewRotation);
-		
-		// Update all minimap markers
-		for (UMiniMapMarkerComponent* Marker : MinimapMarkers)
-		{
-			if (Marker && Marker->GetOwner())
-			{
-				// Get the owner's location
-				FVector OwnerLocation = Marker->GetOwner()->GetActorLocation();
-                
-				// Position the marker at the owner's X,Y but at camera's Z
-				Marker->SetWorldLocation(FVector(OwnerLocation.X, OwnerLocation.Y, GetActorLocation().Z));
-                
-				// Update rotation if needed
-				if (Marker->bRotateWithActor)
-				{
-					FRotator OwnerRotation = Marker->GetOwner()->GetActorRotation();
-					Marker->MarkerSprite->SetWorldRotation(FRotator(90.f, 0.f, -OwnerRotation.Yaw));
-				}
-			}
-		}
-	}
-}
-
-void AMiniMapCamera::RegisterMinimapMarker(UMiniMapMarkerComponent* Marker)
-{
-	if (Marker && !MinimapMarkers.Contains(Marker))
-	{
-		MinimapMarkers.Add(Marker);
-        
-		// Attach the marker to the camera so it appears in the render target
-		if (Marker->GetOwner())
-		{
-			Marker->AttachToComponent(SceneCapture, FAttachmentTransformRules::KeepWorldTransform);
-            
-			// Position the marker at the same location as its owner, but at camera height
-			FVector OwnerLocation = Marker->GetOwner()->GetActorLocation();
-			Marker->SetWorldLocation(FVector(OwnerLocation.X, OwnerLocation.Y, GetActorLocation().Z));
-		}
-	}
-}
-
-void AMiniMapCamera::UnregisterMinimapMarker(UMiniMapMarkerComponent* Marker)
-{
-	if (Marker)
-	{
-		MinimapMarkers.Remove(Marker);
 	}
 }
 

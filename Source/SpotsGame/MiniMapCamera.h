@@ -19,7 +19,6 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -39,16 +38,5 @@ public:
 	// Smooth following speed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float FollowSpeed = 5.f;
-	
-	UPROPERTY()
-	TArray<UMiniMapMarkerComponent*> MinimapMarkers;
-	
-	// Called when a new minimap marker is added to the world
-	UFUNCTION(BlueprintCallable, Category = "Minimap")
-	void RegisterMinimapMarker(UMiniMapMarkerComponent* Marker);
-
-	// Called when a minimap marker is removed from the world
-	UFUNCTION(BlueprintCallable, Category = "Minimap")
-	void UnregisterMinimapMarker(UMiniMapMarkerComponent* Marker);
 
 };

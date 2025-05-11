@@ -6,7 +6,6 @@
 #include "GameFramework/Character.h"
 #include "Ball.h"
 #include "Components/BoxComponent.h"
-#include "MiniMapMarkerComponent.h"
 #include "Enemy.generated.h"
 
 UCLASS()
@@ -17,12 +16,6 @@ class SPOTSGAME_API AEnemy : public ACharacter
 public:
 	// Sets default values for this character's properties
 	AEnemy();
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Minimap")
-	class UMiniMapMarkerComponent* MinimapMarker;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minimap")
-	class UPaperSprite* EnemyMarkerSprite;
 
 	UPROPERTY()
 		ABall* Ball;
