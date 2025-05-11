@@ -13,7 +13,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="" />
+    <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Content/Images/PlayerMarker_Sprite.uasset" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapMarkerComponent.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapMarkerComponent.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_MiniMapCamera.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_MiniMapCamera.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/6Y/9XUMSJOHEFPVZVSTGR5IQN.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/6Y/9XUMSJOHEFPVZVSTGR5IQN.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Goal.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Goal.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -191,7 +207,7 @@
       <workItem from="1746598177171" duration="2529000" />
       <workItem from="1746606643246" duration="6913000" />
       <workItem from="1746766236783" duration="11643000" />
-      <workItem from="1746940679834" duration="33072000" />
+      <workItem from="1746940679834" duration="32843000" />
     </task>
     <servers />
   </component>
