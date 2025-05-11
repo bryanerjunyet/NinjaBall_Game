@@ -29,6 +29,19 @@ DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
 ASpotsGameCharacter::ASpotsGameCharacter()
 {
+	// Set default materials (you'll need to set these in the editor)
+	DefaultMaterial1 = nullptr;
+	DefaultMaterial2 = nullptr;
+	FireMaterial1 = nullptr;
+	FireMaterial2 = nullptr;
+	BananaMaterial1 = nullptr;
+	BananaMaterial2 = nullptr;
+	WindMaterial1 = nullptr;
+	WindMaterial2 = nullptr;
+
+	// Set default ninja type
+	CurrentNinjaType = ENinjaType::Default;
+	
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
 		
@@ -86,6 +99,11 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 {
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
+
+		// Skin switching
+		EnhancedInputComponent->BindAction(FireNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Fire);
+		EnhancedInputComponent->BindAction(BananaNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Banana);
+		EnhancedInputComponent->BindAction(WindNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Wind);
 		
 		// Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
@@ -113,12 +131,62 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 
 		EnhancedInputComponent->BindAction(GoalKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartGoalKick);
 
+		// Fire kick
+		EnhancedInputComponent->BindAction(FireKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::FireKick);
+
 
 
 	}
 	else
 	{
 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+	}
+}
+
+void ASpotsGameCharacter::ChangeNinjaSkin(ENinjaType NewNinjaType)
+{
+	if (GetMesh() && GetMesh()->GetMaterials().Num() >= 2)
+	{
+		if (SkinChangeSound)
+		{
+			UGameplayStatics::PlaySoundAtLocation(
+				this, 
+				SkinChangeSound, 
+				GetActorLocation()
+			);
+		}
+		
+		CurrentNinjaType = NewNinjaType;
+        
+		switch (CurrentNinjaType)
+		{
+		case ENinjaType::Fire:
+			GetMesh()->SetMaterial(0, FireMaterial1);
+			GetMesh()->SetMaterial(1, FireMaterial2);
+			break;
+                
+		case ENinjaType::Banana:
+			GetMesh()->SetMaterial(0, BananaMaterial1);
+			GetMesh()->SetMaterial(1, BananaMaterial2);
+			break;
+                
+		case ENinjaType::Wind:
+			GetMesh()->SetMaterial(0, WindMaterial1);
+			GetMesh()->SetMaterial(1, WindMaterial2);
+			break;
+                
+		case ENinjaType::Default:
+		default:
+			GetMesh()->SetMaterial(0, DefaultMaterial1);
+			GetMesh()->SetMaterial(1, DefaultMaterial2);
+			break;
+		}
+        
+		// // Update UI if needed
+		// if (InGameUI)
+		// {
+		// 	InGameUI->UpdateValues();
+		// }
 	}
 }
 
@@ -163,6 +231,10 @@ void ASpotsGameCharacter::ReduceStamina(float Amount)
 void ASpotsGameCharacter::StartStun()
 {
 	bIsStunned = true;
+	if (StunSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, StunSound, GetActorLocation());
+	}
 	GetWorld()->GetTimerManager().SetTimer(StunHandle, this, &ASpotsGameCharacter::EndStun, 2);
 }
 
@@ -318,7 +390,7 @@ void ASpotsGameCharacter::Kick()
 		TArray<FHitResult> Hits;
 		FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
 		GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
-		DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::Blue);
+		DrawDebugBox(GetWorld(), Location, Cube.GetExtent(), FColor::White);
 
 		TArray<AActor*> HitEnemies;
 		for (FHitResult Hit : Hits)
@@ -370,8 +442,58 @@ void ASpotsGameCharacter::Kick()
 
 }
 
+void ASpotsGameCharacter::FireKick()
+{
+	bPlayerKicks = true;
+
+	// Only allow fire kick if in fire ninja skin
+	if (CurrentNinjaType != ENinjaType::Fire)
+	{
+		return;
+	}
+
+	if (FireKickSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, FireKickSound, GetActorLocation());
+	}
+
+	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
+	TArray<FHitResult> Hits;
+	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
+	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
+
+	for (FHitResult Hit : Hits)
+	{
+		if (Hit.GetActor() != this)
+		{
+			ABall* Ball = Cast<ABall>(Hit.GetActor());
+			if (Ball)
+			{
+				// Apply fire ball effect
+				Ball->SetFireBallState(true, 2.0f);
+
+				// Apply powerful forward kick with slight upward angle
+				FVector LaunchDirection = (GetActorForwardVector() * 0.5f);
+				LaunchDirection.Normalize();
+				Ball->BallMesh->AddImpulse(LaunchDirection * KickPower, NAME_None, true);
+                
+				Ball->LastTouch = this;
+			}
+		}
+	}
+
+	bPlayerKicks = false;
+
+}
+
 void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 {
+	// Only allow banana kick if in banana ninja skin
+	if (CurrentNinjaType != ENinjaType::Banana)
+	{
+		return;
+	}
+	
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
 	CurrentKickCharge = 0;
@@ -388,8 +510,11 @@ void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 {
 	// No charging kick 
-	if (!bIsChargingKick)
+	// Only allow banana kick if in banana ninja skin
+	if (CurrentNinjaType != ENinjaType::Banana || !bIsChargingKick)
+	{
 		return;
+	}
 
 	// Marked kick origin
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
@@ -419,7 +544,7 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 				LaunchDirection.Normalize();
 				FVector TotalImpulse = LaunchDirection * KickBananaPower * ChargeMultiplier;
 				// Imaginary kick trajectory
-				DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Blue, false, 2, 0, 2);
+				DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Yellow, false, 2, 0, 2);
 				Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
 			
 				// ***Curve Shot*** //
@@ -613,7 +738,7 @@ void ASpotsGameCharacter::PerformGoalKick()
     GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
 
     // Show kick detection area
-	DrawDebugBox(GetWorld(), Location, FVector(50.f, 100.f, 200.f), FQuat::Identity, FColor::Red, false, 5.f, 0, 2.f);
+	DrawDebugBox(GetWorld(), Location, FVector(50.f, 100.f, 150.f), FQuat::Identity, FColor::White, false, 5.f, 0, 2.f);
 
     for (FHitResult Hit : Hits)
     {
@@ -648,7 +773,7 @@ void ASpotsGameCharacter::DrawProjectileArc(FVector StartPos, FVector Velocity, 
 	for (float Time = TimeStep; Time <= TotalTime; Time += TimeStep)
 	{
 		FVector CurrentPos = StartPos + Velocity * Time + 0.5f * GravityVector * Time * Time;
-		DrawDebugLine(GetWorld(), PreviousPos, CurrentPos, FColor::Orange, false, 5.f, 0, 1.5f);
+		DrawDebugLine(GetWorld(), PreviousPos, CurrentPos, FColor::White, false, 5.f, 0, 1.5f);
 		PreviousPos = CurrentPos;
 	}
 }

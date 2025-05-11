@@ -31,6 +31,21 @@ public:
 	UFUNCTION()
 		void StopRagdoll();
 
+	UFUNCTION()
+		void ExplodeAway(FVector ExplosionOrigin, float ExplosionForce);
+
+	UFUNCTION()
+		void RecoverFromExplosion();
+
+	UPROPERTY(EditAnywhere)
+		float ExplosionDuration = 2.0f;
+
+	UPROPERTY(EditAnywhere)
+		float ExplosionUpwardForce = 1000.f;
+
+	UPROPERTY(EditAnywhere)
+		USoundBase* ExplodeSound;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

@@ -26,8 +26,53 @@ void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveCo
 		{
 			LastTouch = HitChar;
 		}
+		
 	}
 	
+}
+
+void ABall::ResetBallMaterial()
+{
+	if (BallMesh && OriginalBallMaterial)
+	{
+		BallMesh->SetMaterial(0, OriginalBallMaterial);
+		BallMesh->SetRelativeScale3D(OriginalBallScale);
+		BallMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		bIsFireBall = false;
+
+	}
+}
+
+void ABall::SetFireBallState(bool bEnabled, float Duration)
+{
+	bIsFireBall = bEnabled;
+    
+	if (BallMesh)
+	{
+		if (bEnabled)
+		{
+			// Set fire ball properties
+			BallMesh->SetMaterial(0, FireBallMaterial);
+			BallMesh->SetRelativeScale3D(OriginalBallScale * FireBallSizeMultiplier);
+            
+			// Change collision to overlap with pawns
+			BallMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+            
+			// Set timer to revert
+			GetWorld()->GetTimerManager().SetTimer(
+				FireBallTimerHandle, 
+				this, 
+				&ABall::ResetBallMaterial, 
+				Duration, 
+				false
+			);
+		}
+		else
+		{
+			// Revert to normal ball
+			ResetBallMaterial();
+		}
+	}
 }
 
 // Called when the game starts or when spawned
@@ -36,13 +81,30 @@ void ABall::BeginPlay()
 	Super::BeginPlay();
 	BallMesh->SetSimulatePhysics(true);
 	BallMesh->OnComponentHit.AddDynamic(this, &ABall::OnHit);
+	BallMesh->OnComponentBeginOverlap.AddDynamic(this, &ABall::OnOverlapBegin);
 
 
+	OriginalBallMaterial = BallMesh->GetMaterial(0);
+	OriginalBallScale = BallMesh->GetRelativeScale3D();
+	
 	TArray<AActor*> Enemies;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
 	for (int i = 0; i < Enemies.Num(); i++)
 	{
 		Cast<AEnemy>(Enemies[i])->Ball = this;
+	}
+}
+
+void ABall::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, 
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (bIsFireBall && OtherActor && OtherActor != this)
+	{
+		AEnemy* HitEnemy = Cast<AEnemy>(OtherActor);
+		if (HitEnemy)
+		{
+			HitEnemy->ExplodeAway(GetActorLocation(), FireBallPassThroughForce);
+		}
 	}
 }
 

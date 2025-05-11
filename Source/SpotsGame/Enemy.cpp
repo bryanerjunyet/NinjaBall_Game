@@ -71,6 +71,48 @@ void AEnemy::StopRagdoll()
 	}
 }
 
+void AEnemy::ExplodeAway(FVector ExplosionOrigin, float ExplosionForce)
+{
+	// Calculate explosion direction
+	FVector ExplosionDirection = GetActorLocation() - ExplosionOrigin;
+	ExplosionDirection.Normalize();
+    
+	// Add some upward force
+	ExplosionDirection.Z += 0.2f; // Adjust this value for more/less upward push
+	ExplosionDirection.Normalize();
+
+	// Disable AI temporarily
+	if (auto AIController = Cast<AEnemyBTController>(GetController()))
+	{
+		AIController->BrainComponent->PauseLogic("Exploded!");
+	}
+
+	if (ExplodeSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, ExplodeSound, GetActorLocation());
+	}
+	// Launch the character
+	LaunchCharacter(ExplosionDirection * ExplosionForce, true, true);
+
+	// Apply effect
+	GetWorld()->GetTimerManager().SetTimer(
+		RagdollTimerHandle, 
+		this, 
+		&AEnemy::RecoverFromExplosion, 
+		ExplosionDuration, 
+		false
+	);
+}
+
+void AEnemy::RecoverFromExplosion()
+{
+	// Re-enable AI
+	if (auto AIController = Cast<AEnemyBTController>(GetController()))
+	{
+		AIController->BrainComponent->ResumeLogic("Recovered from explosion!");
+	}
+}
+
 // Called when the game starts or when spawned
 void AEnemy::BeginPlay()
 {

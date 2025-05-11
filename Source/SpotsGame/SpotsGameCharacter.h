@@ -9,6 +9,15 @@
 #include "HitTextUI.h"
 #include "SpotsGameCharacter.generated.h"
 
+UENUM(BlueprintType)
+enum class ENinjaType : uint8
+{
+	Default     UMETA(DisplayName = "Default"),
+	Fire        UMETA(DisplayName = "Fire Ninja"),
+	Banana      UMETA(DisplayName = "Banana Ninja"),
+	Wind        UMETA(DisplayName = "Wind Ninja")
+};
+
 class USpringArmComponent;
 class UCameraComponent;
 class UInputMappingContext;
@@ -55,6 +64,42 @@ class ASpotsGameCharacter : public ACharacter
 public:
 	ASpotsGameCharacter();
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	ENinjaType CurrentNinjaType = ENinjaType::Default;
+
+	// Material references
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* DefaultMaterial1;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* DefaultMaterial2;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* FireMaterial1;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* FireMaterial2;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* BananaMaterial1;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* BananaMaterial2;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* WindMaterial1;
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* WindMaterial2;
+
+	// Input Actions for skin switching
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* FireNinjaAction;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* BananaNinjaAction;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* WindNinjaAction;
+
+	// Function to change skin
+	UFUNCTION()
+	void ChangeNinjaSkin(ENinjaType NewNinjaType);
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* SkinChangeSound;
+
 	UPROPERTY(EditAnywhere)
 		float MaxStamina = 100;
 	UPROPERTY(EditAnywhere)
@@ -89,6 +134,9 @@ public:
 
 	bool bIsStunned = false;
 	FTimerHandle StunHandle;
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* StunSound;
 
 	UPROPERTY()
 	bool bPlayerKicks = false;
@@ -182,6 +230,16 @@ public:
 	void PerformGoalKick();
 	FVector CalculateProjectileVelocity(const FVector& StartPos, const FVector& TargetPos);
 	void DrawProjectileArc(FVector StartPos, FVector Velocity, float TimeStep, float TotalTime);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* FireKickAction;
+	
+	// Add fire kick function
+	UFUNCTION()
+	void FireKick();
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* FireKickSound;
 	
 protected:
 
