@@ -19,6 +19,7 @@
 #include "EngineUtils.h"
 
 
+
 // #include "Blueprint/UserWidget.h"
 // #include "InGameUI.h"
 
@@ -73,6 +74,14 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
+	
+	PlayerMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("PlayerMarker"));
+	PlayerMarker->SetupAttachment(RootComponent);
+	PlayerMarker->SetRelativeLocation(FVector(0.f, 0.f, 200.f)); // Hover above ground
+	PlayerMarker->SetRelativeRotation(FRotator(90.f, 0.f, 0.f)); // Flat facing camera
+	PlayerMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
+	PlayerMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PlayerMarker->SetCastShadow(false);
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)

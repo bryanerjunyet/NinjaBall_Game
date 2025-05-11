@@ -14,6 +14,14 @@ ABall::ABall()
 	BallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball Mesh"));
     RootComponent = BallMesh;
 
+	BallMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("BallMarker"));
+	BallMarker->SetupAttachment(RootComponent);
+	BallMarker->SetRelativeLocation(FVector(0.f, 0.f, 200.f)); // Hover above ground
+	BallMarker->SetRelativeRotation(FRotator(90.f, 0.f, 0.f)); // Flat facing camera
+	BallMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
+	BallMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BallMarker->SetCastShadow(false);
+
 }
 
 void ABall::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,

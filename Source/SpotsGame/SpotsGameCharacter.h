@@ -8,6 +8,8 @@
 #include "InGameUI.h"
 #include "HitTextUI.h"
 #include "Ball.h"
+#include "PaperSpriteComponent.h"
+#include "PaperSprite.h"
 #include "SpotsGameCharacter.generated.h"
 
 UENUM(BlueprintType)
@@ -61,6 +63,9 @@ class ASpotsGameCharacter : public ACharacter
 	
 public:
 	ASpotsGameCharacter();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPaperSpriteComponent* PlayerMarker;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	ENinjaType CurrentNinjaType = ENinjaType::Default;

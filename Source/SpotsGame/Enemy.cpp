@@ -20,6 +20,13 @@ AEnemy::AEnemy()
 
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
+	EnemyMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("EnemyMarker"));
+	EnemyMarker->SetupAttachment(RootComponent);
+	EnemyMarker->SetRelativeLocation(FVector(0.f, 0.f, 200.f)); // Hover above ground
+	EnemyMarker->SetRelativeRotation(FRotator(90.f, 0.f, 0.f)); // Flat facing camera
+	EnemyMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
+	EnemyMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EnemyMarker->SetCastShadow(false);
 }
 
 void AEnemy::Ragdoll()

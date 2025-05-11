@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "PaperSpriteComponent.h"
+#include "PaperSprite.h"
 #include "Ball.generated.h"
 
 UCLASS()
@@ -14,6 +16,9 @@ class SPOTSGAME_API ABall : public AActor
 public:	
 	// Sets default values for this actor's properties
 	ABall();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPaperSpriteComponent* BallMarker;
 	
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* BallMesh;
