@@ -82,6 +82,7 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	PlayerMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
 	PlayerMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PlayerMarker->SetCastShadow(false);
+	PlayerMarker->SetVisibleInSceneCaptureOnly(true);
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -109,10 +110,14 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
 
+
 		// Skin switching
 		EnhancedInputComponent->BindAction(FireNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Fire);
 		EnhancedInputComponent->BindAction(BananaNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Banana);
 		EnhancedInputComponent->BindAction(WindNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Wind);
+
+		// Pausing Game
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::PauseGame);
 		
 		// Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
@@ -236,6 +241,35 @@ void ASpotsGameCharacter::ReduceStamina(float Amount)
 	if(InGameUI)
 	{
 		InGameUI->UpdateValues();
+	}
+}
+
+void ASpotsGameCharacter::AddEXP(int EXPToAdd)
+{
+	CurrentEXP += EXPToAdd;
+	while(CurrentEXP > EXPToLevel)
+	{
+		CurrentEXP -= EXPToLevel;
+		EXPToLevel *= IncreaseMultiplier;
+		KickPower *= IncreaseMultiplier;
+		MaxStamina *= IncreaseMultiplier;
+		ReduceStamina(-MaxStamina);
+	}
+	InGameUI->UpdateValues();
+}
+
+void ASpotsGameCharacter::PauseGame()
+{
+	if(!UGameplayStatics::IsGamePaused(GetWorld()))
+	{
+		UGameplayStatics::SetGamePaused(GetWorld(), true);
+		UPauseMenu* PauseMenu = Cast<UPauseMenu>(CreateWidget(GetGameInstance(),PauseMenuClass));
+		if(PauseMenu)
+		{
+			GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(true);
+			GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeUIOnly());
+			PauseMenu->AddToViewport();
+		}
 	}
 }
 

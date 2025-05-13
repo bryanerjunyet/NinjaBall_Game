@@ -14,11 +14,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Source/SpotsGame/MinimapMarkerComponent.cpp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Source/SpotsGame/MinimapMarkerComponent.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Config/DefaultEngine.ini" beforeDir="false" afterPath="$PROJECT_DIR$/Config/DefaultEngine.ini" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_SpotsGameGameMode.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_SpotsGameGameMode.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Images/EnemyMarker.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Images/EnemyMarker.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/6Y/9XUMSJOHEFPVZVSTGR5IQN.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/6Y/9XUMSJOHEFPVZVSTGR5IQN.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/ThirdPerson/Input/IMC_Default.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/ThirdPerson/Input/IMC_Default.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/UI/BP_MainMenu.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/UI/BP_MainMenu.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameMode.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,8 +47,10 @@
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/../../../../Program Files/Epic Games/UE_5.5/Engine/Source/Runtime/AIModule/Classes/AIController.h" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../../../../Program Files/Epic Games/UE_5.5/Engine/Source/Runtime/Engine/Classes/Components/StaticMeshComponent.h" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/MinimapMarkerComponent.cpp" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/MinimapMarkerComponent.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/LoadButton.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/LoadButton.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/PauseMenu.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Source/SpotsGame/SpotsGameGameInstance.cpp" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -200,6 +215,7 @@
       <workItem from="1746940679834" duration="25338000" />
       <workItem from="1746982357236" duration="1199000" />
       <workItem from="1746983580863" duration="6282000" />
+      <workItem from="1747122042583" duration="8544000" />
     </task>
     <servers />
   </component>

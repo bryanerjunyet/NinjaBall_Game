@@ -10,7 +10,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
-#include "SpotsGameCharacter.h"
 
 // Sets default values
 AEnemy::AEnemy()
@@ -27,6 +26,16 @@ AEnemy::AEnemy()
 	EnemyMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
 	EnemyMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EnemyMarker->SetCastShadow(false);
+}
+
+void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+	
+	if (Player)
+	{
+		Player->AddEXP(EXPAmount);
+	}
 }
 
 void AEnemy::Ragdoll()
@@ -81,6 +90,8 @@ void AEnemy::StopRagdoll()
 	{
 		Cast<AEnemyBTController>(GetController())->BrainComponent->ResumeLogic("Moving Again!");
 	}
+
+	GetCharacterMovement()->GravityScale = 1;
 }
 
 void AEnemy::ExplodeAway(FVector ExplosionOrigin, float ExplosionForce)
@@ -130,6 +141,8 @@ void AEnemy::BeginPlay()
 {
 	Super::BeginPlay();
 
+	Player = Cast<ASpotsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
+	
 	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 

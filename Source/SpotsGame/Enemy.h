@@ -8,6 +8,7 @@
 #include "Components/BoxComponent.h"
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
+#include "SpotsGameCharacter.h"
 #include "Enemy.generated.h"
 
 UCLASS()
@@ -21,6 +22,12 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UPaperSpriteComponent* EnemyMarker;
+
+	UPROPERTY(EditAnywhere)
+	int EXPAmount = 20;
+	UPROPERTY()ASpotsGameCharacter* Player;
+	
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UPROPERTY()
 		ABall* Ball;

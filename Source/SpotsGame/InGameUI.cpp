@@ -9,6 +9,7 @@ void UInGameUI::UpdateValues()
 	if (Player)
 	{
 		StaminaBar->SetPercent(Player->CurrentStamina / Player->MaxStamina);
+		EXPBar->SetPercent((float)Player->CurrentEXP / Player->EXPToLevel);
 		CurrentStaminaText->SetText(FText::FromString(FString::FromInt(Player->CurrentStamina)));
 		MaxStaminaText->SetText(FText::FromString(FString::FromInt(Player->MaxStamina)));
 		KickCooldownBar->SetPercent(Player->CurrentKickTimer/Player->KickCooldown);

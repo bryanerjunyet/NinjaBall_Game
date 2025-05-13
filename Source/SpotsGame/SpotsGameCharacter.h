@@ -10,6 +10,7 @@
 #include "Ball.h"
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
+#include "PauseMenu.h"
 #include "SpotsGameCharacter.generated.h"
 
 UENUM(BlueprintType)
@@ -131,6 +132,24 @@ public:
 	UPROPERTY(EditAnywhere)
 		TSubclassOf<UHitTextUI> HitTextClass;
 
+	UPROPERTY(EditAnywhere)
+	int CurrentEXP = 0;
+	UPROPERTY(EditAnywhere)
+	int EXPToLevel = 50;
+	UPROPERTY(EditAnywhere)
+	float IncreaseMultiplier = 1.5;
+	
+	void AddEXP(int EXPToAdd);
+
+	UPROPERTY(EditAnywhere)
+	UInputAction* PauseAction;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UPauseMenu> PauseMenuClass;
+	
+	UFUNCTION()
+	void PauseGame();
+	
+	
 	void StartStun();
 	UFUNCTION()
 		void EndStun();

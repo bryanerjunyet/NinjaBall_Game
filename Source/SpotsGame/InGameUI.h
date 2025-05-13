@@ -34,6 +34,9 @@ public:
     void UpdateValues();
 
 	UPROPERTY(meta = (BindWidget))
+		UProgressBar* EXPBar;
+
+	UPROPERTY(meta = (BindWidget))
 		UTextBlock* PlayerScoreText;
 	UPROPERTY(meta = (BindWidget))
 		UTextBlock* EnemyScoreText;
