@@ -198,11 +198,11 @@ void ASpotsGameCharacter::ChangeNinjaSkin(ENinjaType NewNinjaType)
 			break;
 		}
         
-		// // Update UI if needed
-		// if (InGameUI)
-		// {
-		// 	InGameUI->UpdateValues();
-		// }
+		// Update UI
+		if (InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
 	}
 }
 
@@ -291,6 +291,19 @@ void ASpotsGameCharacter::EndStun()
 void ASpotsGameCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// Recharge kick usage
+	if (FireKickUsage < FireKickMax)
+		FireKickUsage = FMath::Min(FireKickUsage + KickRechargeRate * DeltaTime, FireKickMax);
+
+	if (DashKickUsage < DashKickMax)
+		DashKickUsage = FMath::Min(DashKickUsage + KickRechargeRate * DeltaTime, DashKickMax);
+
+	if (BananaKickUsage < BananaKickMax)
+		BananaKickUsage = FMath::Min(BananaKickUsage + KickRechargeRate * DeltaTime, BananaKickMax);
+
+	if (InGameUI)
+		InGameUI->UpdateValues();
 
 	if (bIsChargingKick)
 	{
@@ -494,10 +507,12 @@ void ASpotsGameCharacter::Kick()
 void ASpotsGameCharacter::DashKick()
 {
     // Only allow dash kick if in wind ninja skin
-    if (CurrentNinjaType != ENinjaType::Wind || bIsDashing)
+    if (CurrentNinjaType != ENinjaType::Wind || bIsDashing || DashKickUsage < 1.0f)
     {
         return;
     }
+
+	DashKickUsage -= 1.0f;
 
     // Check if there's a ball in front of the player
     FVector StartLocation = GetActorLocation();
@@ -600,7 +615,7 @@ void ASpotsGameCharacter::FireKick()
 	bPlayerKicks = true;
 
 	// Only allow fire kick if in fire ninja skin
-	if (CurrentNinjaType != ENinjaType::Fire)
+	if (CurrentNinjaType != ENinjaType::Fire || FireKickUsage < 1.0f)
 	{
 		return;
 	}
@@ -622,6 +637,7 @@ void ASpotsGameCharacter::FireKick()
 			ABall* Ball = Cast<ABall>(Hit.GetActor());
 			if (Ball)
 			{
+				FireKickUsage -= 1.0f;
 				// Apply fire ball effect
 				Ball->SetFireBallState(true, 2.0f);
 
@@ -642,11 +658,12 @@ void ASpotsGameCharacter::FireKick()
 void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
 {
 	// Only allow banana kick if in banana ninja skin
-	if (CurrentNinjaType != ENinjaType::Banana)
+	if (CurrentNinjaType != ENinjaType::Banana || BananaKickUsage < 1.0f)
 	{
 		return;
 	}
-	
+
+	BananaKickUsage -= 1.0f;
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
 	CurrentKickCharge = 0;

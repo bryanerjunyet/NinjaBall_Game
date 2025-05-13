@@ -129,6 +129,19 @@ public:
     virtual void BeginPlay() override;
     void ReduceStamina(float Amount);
 
+	// Ninja Kick Usage 
+	float FireKickUsage = 1.0f;
+	float DashKickUsage = 1.0f;
+	float BananaKickUsage = 1.0f;
+
+	// Usage constants
+	const float FireKickMax = 1.0f;
+	const float DashKickMax = 2.0f;
+	const float BananaKickMax = 3.0f;
+
+	// Recharge speed per second
+	const float KickRechargeRate = 0.33f;
+
 	UPROPERTY(EditAnywhere)
 		TSubclassOf<UHitTextUI> HitTextClass;
 

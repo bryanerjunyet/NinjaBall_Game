@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Components/Slider.h"
+#include "Components/RadialSlider.h"
+#include "Components/Image.h"
 #include "SpotsGameState.h"
 #include "InGameUI.generated.h"
 
@@ -50,5 +53,23 @@ public:
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* BananaKickChargeText; // Displays charge as text
+
+	UPROPERTY(meta = (BindWidget))
+	USlider* NinjaSlider;
+
+	UPROPERTY(meta = (BindWidget))
+	URadialSlider* KickRadialSlider;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* KickTypeIcon;
+
+	UPROPERTY(EditAnywhere)
+	UTexture2D* FireKickIcon;
+	UPROPERTY(EditAnywhere)
+	UTexture2D* DashKickIcon;
+	UPROPERTY(EditAnywhere)
+	UTexture2D* BananaKickIcon;
+	UPROPERTY(EditAnywhere)
+	UTexture2D* NoKickIcon;
 
 };
