@@ -14,8 +14,10 @@
 
 
 class ASpotsGameCharacter;
+
+
 /**
- * 
+ * This class contains and operates all the UIs in the game dynamically.
  */
 UCLASS()
 class SPOTSGAME_API UInGameUI : public UUserWidget
@@ -23,53 +25,60 @@ class SPOTSGAME_API UInGameUI : public UUserWidget
 	GENERATED_BODY()
 
 public:
+
+	//----Player Stamina UI Updates----//
 	UPROPERTY(meta = (BindWidget))
 		UProgressBar* StaminaBar;
-	UPROPERTY(meta = (BindWidget))
-		UProgressBar* KickCooldownBar;
 	UPROPERTY(meta = (BindWidget))
 		UTextBlock* CurrentStaminaText;
 	UPROPERTY(meta = (BindWidget))
 		UTextBlock* MaxStaminaText;
-
-	UPROPERTY()
-		ASpotsGameCharacter* Player;
-    void UpdateValues();
-
+	UPROPERTY(meta = (BindWidget))
+		UProgressBar* KickCooldownBar;
+		
+	//----Player Experiences UI Updates----//
 	UPROPERTY(meta = (BindWidget))
 		UProgressBar* EXPBar;
 
+	//----Game State UI Updates----//
 	UPROPERTY(meta = (BindWidget))
 		UTextBlock* PlayerScoreText;
 	UPROPERTY(meta = (BindWidget))
 		UTextBlock* EnemyScoreText;
 	UPROPERTY()
 		ASpotsGameState* GameState;
+
+	//----Ninja Skin UI Updates----//
+	UPROPERTY(meta = (BindWidget))
+		USlider* NinjaSlider;
+
+	//----Ninja Skills UI Updates----//
+	// Kick charge UI
+	UPROPERTY(meta = (BindWidget))
+		URadialSlider* KickRadialSlider;
+	UPROPERTY(meta = (BindWidget))
+		UImage* KickTypeIcon;
+	// Different Ninja kicks UI icon
+	UPROPERTY(EditAnywhere)
+		UTexture2D* FireKickIcon;
+	UPROPERTY(EditAnywhere)
+		UTexture2D* DashKickIcon;
+	UPROPERTY(EditAnywhere)
+		UTexture2D* BananaKickIcon;
+	UPROPERTY(EditAnywhere)
+		UTexture2D* NoKickIcon;
+	// Banana Ninja's kick charge UI
+	UPROPERTY(meta = (BindWidget))
+		UProgressBar* BananaKickChargeBar; 
+	UPROPERTY(meta = (BindWidget))
+		UTextBlock* BananaKickChargeText;
 	
+	////Reference Dependencies////
+	UPROPERTY()
+	ASpotsGameCharacter* Player;
+
+	////UI Functions////
 	virtual void NativeConstruct() override;
-
-	UPROPERTY(meta = (BindWidget))
-	UProgressBar* BananaKickChargeBar; // Tracks charge percentage
-
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* BananaKickChargeText; // Displays charge as text
-
-	UPROPERTY(meta = (BindWidget))
-	USlider* NinjaSlider;
-
-	UPROPERTY(meta = (BindWidget))
-	URadialSlider* KickRadialSlider;
-
-	UPROPERTY(meta = (BindWidget))
-	UImage* KickTypeIcon;
-
-	UPROPERTY(EditAnywhere)
-	UTexture2D* FireKickIcon;
-	UPROPERTY(EditAnywhere)
-	UTexture2D* DashKickIcon;
-	UPROPERTY(EditAnywhere)
-	UTexture2D* BananaKickIcon;
-	UPROPERTY(EditAnywhere)
-	UTexture2D* NoKickIcon;
+	void UpdateValues();
 
 };

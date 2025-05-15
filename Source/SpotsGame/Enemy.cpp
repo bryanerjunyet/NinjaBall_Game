@@ -11,7 +11,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 
-// Sets default values
+///////////////////////////////////////////IN-BUILT FUNCTIONS///////////////////////////////////////////
+
+/**
+ * An Ninja enemy constructor.
+ */
 AEnemy::AEnemy()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
@@ -19,6 +23,7 @@ AEnemy::AEnemy()
 
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
+	// Enemy marker on mini map
 	EnemyMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("EnemyMarker"));
 	EnemyMarker->SetupAttachment(RootComponent);
 	EnemyMarker->SetRelativeLocation(FVector(0.f, 0.f, 200.f)); // Hover above ground
@@ -28,30 +33,53 @@ AEnemy::AEnemy()
 	EnemyMarker->SetCastShadow(false);
 }
 
-void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
+
+/**
+ * Called when the game starts or when spawned
+ */
+void AEnemy::BeginPlay()
 {
-	Super::EndPlay(EndPlayReason);
+	Super::BeginPlay();
+
+	Player = Cast<ASpotsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
 	
-	if (Player)
+	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
+	GetCharacterMovement()->bOrientRotationToMovement = true;
+
+	AActor* Spawner = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemySpawner::StaticClass());
+	if (Spawner)
 	{
-		Player->AddEXP(EXPAmount);
+		// Spawns enemy in the field
+		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
 	}
 }
 
+/**
+ * Called every frame
+ */
+void AEnemy::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+}
+
+/**
+ *  Called to bind functionality to input
+ * @param PlayerInputComponent Player input component.
+ */
+void AEnemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+}
+
+
+///////////////////////////////////////////ENEMY ACTION FUNCTIONS///////////////////////////////////////////
+
+/**
+ * Ragdoll start performed by player.
+ */
 void AEnemy::Ragdoll()
 {
-	// Check if the player character exists and is performing a kick
-	// APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	// if (PC)
-	// {
-	// 	ASpotsGameCharacter* PlayerCharacter = Cast<ASpotsGameCharacter>(PC->GetPawn());
-	// 	if (PlayerCharacter && (PlayerCharacter->bPlayerKicks))
-	// 	{
-	// 		// Player performing some kick don't ragdoll
-	// 		return;
-	// 	}
-	// }
-	
 	if (Cast<AEnemyBTController>(GetController()))
 	{
 		Cast<AEnemyBTController>(GetController())->BrainComponent->PauseLogic("Ragdolling!");
@@ -67,6 +95,9 @@ void AEnemy::Ragdoll()
 	GetWorld()->GetTimerManager().SetTimer(RagdollTimerHandle, this, &AEnemy::StopRagdoll, RagdollTime);
 }
 
+/**
+ * Ragdoll end performed by player.
+ */
 void AEnemy::StopRagdoll()
 {
 	if (SpawnerBounds)
@@ -94,14 +125,17 @@ void AEnemy::StopRagdoll()
 	GetCharacterMovement()->GravityScale = 1;
 }
 
+/**
+ * Explode away by fire ball from Fire Ninja.
+ * @param ExplosionOrigin Explosion origin point
+ * @param ExplosionForce Explosion force by fire ball
+ */
 void AEnemy::ExplodeAway(FVector ExplosionOrigin, float ExplosionForce)
 {
-	// Calculate explosion direction
+	// Explosion force and direction
 	FVector ExplosionDirection = GetActorLocation() - ExplosionOrigin;
 	ExplosionDirection.Normalize();
-    
-	// Add some upward force
-	ExplosionDirection.Z += 0.2f; // Adjust this value for more/less upward push
+	ExplosionDirection.Z += 0.2; 
 	ExplosionDirection.Normalize();
 
 	// Disable AI temporarily
@@ -110,23 +144,20 @@ void AEnemy::ExplodeAway(FVector ExplosionOrigin, float ExplosionForce)
 		AIController->BrainComponent->PauseLogic("Exploded!");
 	}
 
+	// Sound effect for fire ball explosion
 	if (ExplodeSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, ExplodeSound, GetActorLocation());
 	}
-	// Launch the character
+	
+	// Apply explosion effect
 	LaunchCharacter(ExplosionDirection * ExplosionForce, true, true);
-
-	// Apply effect
-	GetWorld()->GetTimerManager().SetTimer(
-		RagdollTimerHandle, 
-		this, 
-		&AEnemy::RecoverFromExplosion, 
-		ExplosionDuration, 
-		false
-	);
+	GetWorld()->GetTimerManager().SetTimer(RagdollTimerHandle, this, &AEnemy::RecoverFromExplosion, ExplosionDuration, false);
 }
 
+/**
+ * Enemy recovered from explosion by fire ball.
+ */
 void AEnemy::RecoverFromExplosion()
 {
 	// Re-enable AI
@@ -136,39 +167,17 @@ void AEnemy::RecoverFromExplosion()
 	}
 }
 
-// Called when the game starts or when spawned
-void AEnemy::BeginPlay()
+/**
+ * When enemy dead, player gains experience points.
+ * @param EndPlayReason End play reason.
+ */
+void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	Super::BeginPlay();
-
-	Player = Cast<ASpotsGameCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn());
+	Super::EndPlay(EndPlayReason);
 	
-	Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
-	GetCharacterMovement()->bOrientRotationToMovement = true;
-
-	AActor* Spawner = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemySpawner::StaticClass());
-	if (Spawner)
+	if (Player)
 	{
-		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
+		Player->AddEXP(EXPAmount);
 	}
-}
-
-// Called every frame
-void AEnemy::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-	//
-	// if(Ball)
-	// {
-	// 	FVector TowardsBall = Ball->GetActorLocation() - GetActorLocation();
-	// 	AddMovementInput(TowardsBall);
-	// }
-}
-
-// Called to bind functionality to input
-void AEnemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
 }
 

@@ -8,11 +8,16 @@
 #include "InGameUI.h"
 #include "HitTextUI.h"
 #include "Ball.h"
+#include "Goal.h"
+#include "GoalTarget.h"
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
 #include "PauseMenu.h"
 #include "SpotsGameCharacter.generated.h"
 
+/**
+ * This class contains all Ninja types in the field.
+ */
 UENUM(BlueprintType)
 enum class ENinjaType : uint8
 {
@@ -32,6 +37,9 @@ class UInGameUI;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
+/**
+This class represents the player who is a sports game character that plays as a Ninja footballer in the field.
+*/
 UCLASS(config=Game)
 class ASpotsGameCharacter : public ACharacter
 {
@@ -65,253 +73,262 @@ class ASpotsGameCharacter : public ACharacter
 public:
 	ASpotsGameCharacter();
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UPaperSpriteComponent* PlayerMarker;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	ENinjaType CurrentNinjaType = ENinjaType::Default;
-
-	// Material references
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* DefaultMaterial1;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* DefaultMaterial2;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* FireMaterial1;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* FireMaterial2;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* BananaMaterial1;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* BananaMaterial2;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* WindMaterial1;
-	UPROPERTY(EditAnywhere)
-	UMaterialInterface* WindMaterial2;
-
-	// Input Actions for skin switching
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* FireNinjaAction;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* BananaNinjaAction;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* WindNinjaAction;
-
-	// Function to change skin
-	UFUNCTION()
-	void ChangeNinjaSkin(ENinjaType NewNinjaType);
-
-	UPROPERTY(EditAnywhere)
-	USoundBase* SkinChangeSound;
-
-	UPROPERTY(EditAnywhere)
-		float MaxStamina = 100;
-	UPROPERTY(EditAnywhere)
-		float StaminaRate = 20;
-	UPROPERTY(EditAnywhere)
-		float StaminaRefreshCooldown = 2;
-	UPROPERTY(EditAnywhere)
-		float KickCooldown = 0.5;
-	UPROPERTY(EditAnywhere)
-		TSubclassOf<UInGameUI> InGameUIClass;
-	UPROPERTY()
-		UInGameUI* InGameUI;
 	
-	float CurrentStamina = MaxStamina;
-	float CurrentKickTimer = KickCooldown;
-	bool bIsSprinting = false;
-	bool bIsStaminaRegen = false;
-	FTimerHandle StaminaRegenHandle;
+	//////////////////////General Settings//////////////////////
+	// General methods
+	virtual void Tick(float DeltaTime) override;
+	virtual void BeginPlay() override;
 	
-	UFUNCTION()
-		void StartStaminaRegen();
-    virtual void Tick(float DeltaTime) override;
-    virtual void BeginPlay() override;
-    void ReduceStamina(float Amount);
-
-	// Ninja Kick Usage 
-	float FireKickUsage = 1.0f;
-	float DashKickUsage = 1.0f;
-	float BananaKickUsage = 1.0f;
-
-	// Usage constants
-	const float FireKickMax = 1.0f;
-	const float DashKickMax = 2.0f;
-	const float BananaKickMax = 3.0f;
-
-	// Recharge speed per second
-	const float KickRechargeRate = 0.33f;
-
+	// Pausing game settings
 	UPROPERTY(EditAnywhere)
-		TSubclassOf<UHitTextUI> HitTextClass;
+		UInputAction* PauseAction;
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<UPauseMenu> PauseMenuClass;
+	UFUNCTION()
+		void PauseGame();
 
+
+	
+	//////////////////////Player Status//////////////////////
 	UPROPERTY(EditAnywhere)
 	int CurrentEXP = 0;
 	UPROPERTY(EditAnywhere)
 	int EXPToLevel = 50;
 	UPROPERTY(EditAnywhere)
 	float IncreaseMultiplier = 1.5;
-	
 	void AddEXP(int EXPToAdd);
-
-	UPROPERTY(EditAnywhere)
-	UInputAction* PauseAction;
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UPauseMenu> PauseMenuClass;
 	
+	
+	//////////////////////Ninja Customisation Settings//////////////////////
+	// Current Ninja type player is on
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		ENinjaType CurrentNinjaType = ENinjaType::Default;
+
+	// Different Ninja skin mesh to put on
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* DefaultMaterial1;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* DefaultMaterial2;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* FireMaterial1;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* FireMaterial2;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* BananaMaterial1;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* BananaMaterial2;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* WindMaterial1;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* WindMaterial2;
+
+	// Different Ninja actions
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		UInputAction* FireNinjaAction;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		UInputAction* BananaNinjaAction;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		UInputAction* WindNinjaAction;
+
+	// Ninja switching
 	UFUNCTION()
-	void PauseGame();
-	
-	
-	void StartStun();
-	UFUNCTION()
-		void EndStun();
-
-	bool bIsStunned = false;
-	FTimerHandle StunHandle;
-
+		void ChangeNinjaSkin(ENinjaType NewNinjaType);
 	UPROPERTY(EditAnywhere)
-	USoundBase* StunSound;
+		USoundBase* SkinChangeSound;
 
-	UPROPERTY()
-	bool bPlayerKicks = false;
 
 	
-	// Kick & sprint actions
+	//////////////////////Player Movement Constraints//////////////////////
+	// Player stamina system
+	UPROPERTY(EditAnywhere)
+	float MaxStamina = 100;
+	UPROPERTY(EditAnywhere)
+	float StaminaRate = 20;
+	UPROPERTY(EditAnywhere)
+	float StaminaRefreshCooldown = 2;
+	UPROPERTY(EditAnywhere)
+	float KickCooldown = 0.5;
+	float CurrentStamina = MaxStamina;
+	float CurrentKickTimer = KickCooldown;
+	bool bIsSprinting = false;
+	bool bIsStaminaRegen = false;
+	FTimerHandle StaminaRegenHandle;
+	UFUNCTION()
+	void StartStaminaRegen();
+	void ReduceStamina(float Amount);
+
+
+	
+	//////////////////////Player Universal Skills//////////////////////
+	// Kick action
 	UPROPERTY(EditAnywhere)
 		float KickOffset = 100;
 	UPROPERTY(EditAnywhere)
 		float KickPower = 5000;
 	UPROPERTY(EditAnywhere)
-		float SprintAmount = 500;
-	UPROPERTY(EditAnywhere)
 		UInputAction* KickAction;
 	UPROPERTY(EditAnywhere)
-		UInputAction* SprintAction;
-	
+		USoundBase* KickSound;
+	UPROPERTY()
+		bool bPlayerKicks = false;
 	UFUNCTION()
 		void Kick();
+
+	// Sprint action
+	UPROPERTY(EditAnywhere)
+		float SprintAmount = 500;
+	UPROPERTY(EditAnywhere)
+		UInputAction* SprintAction;
 	UFUNCTION()
 		void SprintStart();
 	UFUNCTION()
 		void SprintEnd();
-
-	UPROPERTY(EditAnywhere)
-	USoundBase* KickSound;
 	
 	// Use action
 	UPROPERTY(EditAnywhere)
 		UInputAction* UseAction;
 	UPROPERTY(EditAnywhere)
 		float UseDistance = 1000;
-	
 	UFUNCTION()
 		void Use();
 
+	// Goal kick action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		UInputAction* GoalKickAction;
+	UPROPERTY()
+		AGoal* TargetGoal = nullptr;
 	
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<UUserWidget> GoalTargetClass;
+	UFUNCTION()
+		void StartGoalKick();
+	UFUNCTION()
+		void EndGoalKick();
+	UUserWidget* CurrentGoalTarget = nullptr;
+	FTimerHandle QTETimerHandle;
+	bool bQTEActive = false;
+	FVector SelectedTarget;
+	FVector HoveredGoalTarget(); 
+	void PerformGoalKick();
+	FVector ProjectileVelocity(const FVector& StartPosition, const FVector& TargetPosTargetPosition);
+	void DrawProjectileArc(FVector StartPosition, FVector Velocity, float TimeStep, float TotalTime);
+
+
+	
+	//////////////////////Ninja Custom Skills//////////////////////
+	
+	// Ninja kick usage  
+	float FireKickUsage = 1;
+	float DashKickUsage = 1;
+	float BananaKickUsage = 1;
+	const float FireKickMax = 1;
+	const float DashKickMax = 2;
+	const float BananaKickMax = 3;
+	const float KickRechargeRate = 0.33;
+
+	
+	////// Fire Ninja kick action //////
+	// Fire kick action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* FireKickAction;
+	UPROPERTY(EditAnywhere)
+	USoundBase* FireKickSound;
+	// Fire kick function
+	UFUNCTION()
+	void FireKick();
+
+	
+	////// Banana Ninja kick action //////
 	// Banana kick action
 	UPROPERTY(EditAnywhere)
-		float KickBananaPower = 1000;
+		UInputAction* BananaKickLeftAction;
+	UPROPERTY(EditAnywhere)
+		UInputAction* BananaKickRightAction;
+	UPROPERTY(EditAnywhere)
+		USoundBase* BananaKickSound;
+	// Kick strength
+	UPROPERTY(EditAnywhere)
+		float BananaKickPower = 1000;
 	UPROPERTY(EditAnywhere)
 		float MaxKickCharge = 2;
 	UPROPERTY(EditAnywhere)
 		float CurveForce = 2000;
 	UPROPERTY(EditAnywhere)
 		float KickPowerMultiplier = 2;
-	// Direction control
-	UPROPERTY(EditAnywhere)
-		float ForwardComponent = 0.9;
-	UPROPERTY(EditAnywhere)
-		float UpwardComponent = 0.5;
-	UPROPERTY(EditAnywhere)
-		float SideComponent = 0.2;
-	// Rotation control
+	float CurrentKickCharge = 0;
+	bool bIsChargingKick = false;
+	// Ball rotation control
 	UPROPERTY(EditAnywhere)
 		float SpinUpwardRatio = 0.7;
 	UPROPERTY(EditAnywhere)
 		float SpinForwardRatio = 0.3;
 	UPROPERTY(EditAnywhere)
 		float SpinPowerMultiplier = 8;
-
+	// Ball direction control
 	UPROPERTY(EditAnywhere)
-		UInputAction* BananaKickLeftAction;
+		float ForwardComponent = 0.9;
 	UPROPERTY(EditAnywhere)
-		UInputAction* BananaKickRightAction;
-
-	UFUNCTION()
-		void BananaKickStart(bool bIsLeftKick);
-	UFUNCTION()
-		void BananaKickEnd(bool bIsLeftKick);
-
-	float CurrentKickCharge = 0;
-	bool bIsChargingKick = false;
+		float UpwardComponent = 0.5;
+	UPROPERTY(EditAnywhere)
+		float SideComponent = 0.2;
 	bool bIsLeftKick = false;
+	//Banana kick functions
+	UFUNCTION()
+		void StartBananaKick(bool bIsLeftKick);
+	UFUNCTION()
+		void EndBananaKick(bool bIsLeftKick);
 
-	UPROPERTY(EditAnywhere)
-	USoundBase* BananaKickSound;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* GoalKickAction;
 	
-	UFUNCTION()
-		void StartGoalKick();
-	UFUNCTION()
-		void FinishGoalKick();
-
-	UPROPERTY(EditAnywhere)
-		TSubclassOf<UUserWidget> GoalTargetClass;
-	UPROPERTY()
-		class AGoal* TargetGoal = nullptr;
-
-	UUserWidget* CurrentGoalTarget = nullptr;
-
-	FTimerHandle QTETimerHandle;
-	bool bQTEActive = false;
-	FVector SelectedTarget;
-
-	FVector GetHoveredGoalTarget(); 
-	void PerformGoalKick();
-	FVector CalculateProjectileVelocity(const FVector& StartPos, const FVector& TargetPos);
-	void DrawProjectileArc(FVector StartPos, FVector Velocity, float TimeStep, float TotalTime);
-
+	////// Wind Ninja kick action //////
+	// Dash kick action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* FireKickAction;
-	
-	// Add fire kick function
-	UFUNCTION()
-	void FireKick();
-
+		UInputAction* DashKickAction;
 	UPROPERTY(EditAnywhere)
-	USoundBase* FireKickSound;
-
-	// Add dash kick functtion
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	UInputAction* DashKickAction;
-
+		USoundBase* DashSound;
+	// Dash kick values
 	UPROPERTY(EditAnywhere)
-	float DashDistance = 700.f;
-
+		float DashDistance = 700;
 	UPROPERTY(EditAnywhere)
-	float DashDuration = 0.3f;
-
+		float DashDuration = 0.3;
 	UPROPERTY(EditAnywhere)
-	float BallAttachDistance = 100.f; 
-
+		float BallAttachDistance = 100; 
 	UPROPERTY()
-	bool bIsDashing = false;
-
+		bool bIsDashing = false;
 	UPROPERTY()
-	FTimerHandle DashTimerHandle;
-
+		FTimerHandle DashTimerHandle;
 	UPROPERTY()
-	ABall* CurrentlyAttachedBall = nullptr;
-
+		ABall* CurrentlyAttachedBall = nullptr;
 	// Dash kick function
 	UFUNCTION()
-	void DashKick();
+		void DashKick();
 
+
+	
+	//////////////////////Actions on Player//////////////////////
+	// Enemy perform stun
+	void StartStun();
+	UFUNCTION()
+		void EndStun();
+	bool bIsStunned = false;
+	FTimerHandle StunHandle;
 	UPROPERTY(EditAnywhere)
-	USoundBase* DashSound;
+		USoundBase* StunSound;
+
+
+	
+	//////////////////////Player UI Settings//////////////////////
+	// Player marker on mini map
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPaperSpriteComponent* PlayerMarker;
+	// General UI settings
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UInGameUI> InGameUIClass;
+	UPROPERTY()
+	UInGameUI* InGameUI;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UHitTextUI> HitTextClass;
+
+	
 	
 protected:
 
@@ -320,20 +337,18 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
-			
-
-protected:
-
+	
 	virtual void NotifyControllerChanged() override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+
+	
 public:
 	/** Returns CameraBoom subobject **/
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
-	// virtual void Tick(float DeltaTime) override;
 
 };
 

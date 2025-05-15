@@ -134,58 +134,6 @@ void AEnemyBTController::Tick(float DeltaSeconds)
 		bool bIsInFront = Dot > 0.7f;
 		BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
 	}
-	
-	// if (TargetPlayer && TargetBall)
-	// {
-	// 	// 1. Check if player is holding the ball
-	// 	bool bPlayerHasBall = FVector::Dist(TargetPlayer->GetActorLocation(), TargetBall->GetActorLocation()) < 100.0f;
-	// 	BlackboardComponent->SetValueAsBool("PlayerHasBall", bPlayerHasBall);
-	//
-	// 	// 2. Check if player is heading toward the goal
-	// 	FVector PlayerForward = TargetPlayer->GetActorForwardVector();
-	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
-	// 	FVector PlayerToGoal = (GoalLocation - TargetPlayer->GetActorLocation()).GetSafeNormal();
-	// 	float DotToGoal = FVector::DotProduct(PlayerForward, PlayerToGoal);
-	//
-	// 	bool bHeadingToGoal = DotToGoal > 0.7f;
-	// 	BlackboardComponent->SetValueAsBool("PlayerHeadingToGoal", bHeadingToGoal);
-	// }
-	//
-	// // 3. Is the enemy in front of the goal
-	// if (GetPawn())
-	// {
-	// 	FVector EnemyLocation = GetPawn()->GetActorLocation();
-	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
-	//
-	// 	FVector GoalToEnemy = (EnemyLocation - GoalLocation).GetSafeNormal();
-	// 	FVector EnemyForward = GetPawn()->GetActorForwardVector();
-	//
-	// 	float Dot = FVector::DotProduct(EnemyForward, GoalToEnemy);
-	// 	bool bIsInFront = Dot > 0.7f;
-	// 	BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
-	// }
-
-
-
-
-
-
-	
-	// if (GetPawn())
-	// {
-	// 	FVector EnemyLocation = GetPawn()->GetActorLocation();
-	// 	FVector GoalLocation = BlackboardComponent->GetValueAsVector("GoalLocation");
-	//
-	// 	FVector GoalToEnemy = (EnemyLocation - GoalLocation).GetSafeNormal();
-	// 	FVector EnemyForward = GetPawn()->GetActorForwardVector();
-	//
-	// 	float Dot = FVector::DotProduct(EnemyForward, GoalToEnemy);
-	//
-	// 	// If dot > 0.7, it means the goal is behind the enemy, so the enemy is in front of it
-	// 	bool bIsInFront = Dot > 0.7f;
-	// 	BlackboardComponent->SetValueAsBool("IsInFrontOfGoal", bIsInFront);
-	// }
-
 }
 
 FRotator AEnemyBTController::GetControlRotation() const

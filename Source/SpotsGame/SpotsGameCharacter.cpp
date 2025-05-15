@@ -14,23 +14,21 @@
 #include "Enemy.h"
 #include "Interactable.h"
 #include "Kismet/GameplayStatics.h"
-#include "Goal.h"
-#include "GoalTarget.h"
 #include "EngineUtils.h"
 
 
-
-// #include "Blueprint/UserWidget.h"
-// #include "InGameUI.h"
-
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
-//////////////////////////////////////////////////////////////////////////
-// ASpotsGameCharacter
 
+
+///////////////////////////////////////////IN-BUILT FUNCTIONS///////////////////////////////////////////
+
+/**
+ * A Ninja footballer player constructor.
+ */
 ASpotsGameCharacter::ASpotsGameCharacter()
 {
-	// Set default materials (you'll need to set these in the editor)
+	// Different Ninja skin mesh to put on
 	DefaultMaterial1 = nullptr;
 	DefaultMaterial2 = nullptr;
 	FireMaterial1 = nullptr;
@@ -40,9 +38,20 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	WindMaterial1 = nullptr;
 	WindMaterial2 = nullptr;
 
-	// Set default ninja type
+	// Default Ninja type as not-skilled Ninja
 	CurrentNinjaType = ENinjaType::Default;
+
+	// Player marker on mini map
+	PlayerMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("PlayerMarker"));
+	PlayerMarker->SetupAttachment(RootComponent);
+	PlayerMarker->SetRelativeLocation(FVector(0, 0, 200));
+	PlayerMarker->SetRelativeRotation(FRotator(90, 0, 0));
+	PlayerMarker->SetRelativeScale3D(FVector(1, 1, 1));
+	PlayerMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PlayerMarker->SetCastShadow(false);
+	PlayerMarker->SetVisibleInSceneCaptureOnly(true);
 	
+	//////////////////////In-built code//////////////////////
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
 		
@@ -75,22 +84,13 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 	
-	PlayerMarker = CreateDefaultSubobject<UPaperSpriteComponent>(TEXT("PlayerMarker"));
-	PlayerMarker->SetupAttachment(RootComponent);
-	PlayerMarker->SetRelativeLocation(FVector(0.f, 0.f, 200.f)); // Hover above ground
-	PlayerMarker->SetRelativeRotation(FRotator(90.f, 0.f, 0.f)); // Flat facing camera
-	PlayerMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
-	PlayerMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	PlayerMarker->SetCastShadow(false);
-	PlayerMarker->SetVisibleInSceneCaptureOnly(true);
-
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
 
-//////////////////////////////////////////////////////////////////////////
-// Input
-
+/**
+ * This function helps with input mapping setup. 
+ */
 void ASpotsGameCharacter::NotifyControllerChanged()
 {
 	Super::NotifyControllerChanged();
@@ -105,13 +105,16 @@ void ASpotsGameCharacter::NotifyControllerChanged()
 	}
 }
 
+/**
+ * This function helps with input mapping setup. 
+ * @param PlayerInputComponent Player input component
+ */
 void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
 
-
-		// Skin switching
+		// Ninja skin switching
 		EnhancedInputComponent->BindAction(FireNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Fire);
 		EnhancedInputComponent->BindAction(BananaNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Banana);
 		EnhancedInputComponent->BindAction(WindNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Wind);
@@ -129,29 +132,30 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ASpotsGameCharacter::Look);
 
-		// Kicking & Sprinting
+		// Kicking 
 		EnhancedInputComponent->BindAction(KickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::Kick);
+
+		// Sprinting
         EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::SprintStart);
         EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::SprintEnd);
 
 		// Using
 		EnhancedInputComponent->BindAction(UseAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::Use);
 
-		// Banana kicking
-		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::BananaKickStart, true);
-		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::BananaKickEnd, true);
-		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::BananaKickStart, false);
-		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::BananaKickEnd, false);
-
+		// Goal kicking
 		EnhancedInputComponent->BindAction(GoalKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartGoalKick);
 
-		// Fire kick
+		// Fire kicking
 		EnhancedInputComponent->BindAction(FireKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::FireKick);
+		
+		// Banana kicking
+		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartBananaKick, true);
+		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndBananaKick, true);
+		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartBananaKick, false);
+		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndBananaKick, false);
 
-		// Dash kick
+		// Dash kicking
 		EnhancedInputComponent->BindAction(DashKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::DashKick);
-
-
 	}
 	else
 	{
@@ -159,61 +163,54 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	}
 }
 
-void ASpotsGameCharacter::ChangeNinjaSkin(ENinjaType NewNinjaType)
+/*
+ * This function helps with player's default movement.
+ */
+void ASpotsGameCharacter::Move(const FInputActionValue& Value)
 {
-	if (GetMesh() && GetMesh()->GetMaterials().Num() >= 2)
+	// Input is a Vector2D
+	FVector2D MovementVector = Value.Get<FVector2D>();
+
+	if (Controller != nullptr && !bIsStunned)
 	{
-		if (SkinChangeSound)
-		{
-			UGameplayStatics::PlaySoundAtLocation(
-				this, 
-				SkinChangeSound, 
-				GetActorLocation()
-			);
-		}
-		
-		CurrentNinjaType = NewNinjaType;
-        
-		switch (CurrentNinjaType)
-		{
-		case ENinjaType::Fire:
-			GetMesh()->SetMaterial(0, FireMaterial1);
-			GetMesh()->SetMaterial(1, FireMaterial2);
-			break;
-                
-		case ENinjaType::Banana:
-			GetMesh()->SetMaterial(0, BananaMaterial1);
-			GetMesh()->SetMaterial(1, BananaMaterial2);
-			break;
-                
-		case ENinjaType::Wind:
-			GetMesh()->SetMaterial(0, WindMaterial1);
-			GetMesh()->SetMaterial(1, WindMaterial2);
-			break;
-                
-		case ENinjaType::Default:
-		default:
-			GetMesh()->SetMaterial(0, DefaultMaterial1);
-			GetMesh()->SetMaterial(1, DefaultMaterial2);
-			break;
-		}
-        
-		// Update UI
-		if (InGameUI)
-		{
-			InGameUI->UpdateValues();
-		}
+		// Find out which way is forward
+		const FRotator Rotation = Controller->GetControlRotation();
+		const FRotator YawRotation(0, Rotation.Yaw, 0);
+
+		// Get forward vector
+		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+	
+		// Get right vector 
+		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+
+		// Add movement 
+		AddMovementInput(ForwardDirection, MovementVector.Y);
+		AddMovementInput(RightDirection, MovementVector.X);
 	}
 }
 
-void ASpotsGameCharacter::StartStaminaRegen()
+/**
+ * This function helps with player's default looking view.
+ * @param Value value
+ */
+void ASpotsGameCharacter::Look(const FInputActionValue& Value)
 {
-	if (!bIsSprinting)
+	// Input is a Vector2D
+	FVector2D LookAxisVector = Value.Get<FVector2D>();
+
+	if (Controller != nullptr)
 	{
-		bIsStaminaRegen = true;
+		// Add yaw and pitch input to controller
+		AddControllerYawInput(LookAxisVector.X);
+		AddControllerPitchInput(LookAxisVector.Y);
 	}
 }
 
+///////////////////////////////////////////GENERAL FUNCTIONS///////////////////////////////////////////
+
+/**
+ * This function setups general game settings before playing.
+ */
 void ASpotsGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
@@ -227,6 +224,181 @@ void ASpotsGameCharacter::BeginPlay()
 	}
 }
 
+/**
+ * This function updates all game implementations that operates according to time.
+ */
+void ASpotsGameCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// Stamina status implementation updates
+	if(bIsStaminaRegen)
+	{
+		ReduceStamina(-StaminaRate * DeltaTime * 2);
+	}
+	
+	// Sprint action implementation updates
+	if(bIsSprinting)
+	{
+		ReduceStamina(StaminaRate * DeltaTime);
+	}
+
+	// Kick performance UI updates
+	if(CurrentKickTimer < KickCooldown)
+	{
+		CurrentKickTimer += DeltaTime;
+		if(InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
+	}
+
+	// Goal kick implementation updates
+	if (bQTEActive && TargetGoal)
+	{
+		// Get mouse position
+		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		float BestDistance = 50;
+		FVector2D MousePosition;
+		PC->GetMousePosition(MousePosition.X, MousePosition.Y);
+
+		// Get closest goal offset hovered
+		FVector ClosestOffset;
+		bool bFound = false;
+
+		// Update hovered goal offsets based on mouse hovered
+		for (const FVector& Offset : TargetGoal->GoalKickOffsets)
+		{
+			FVector2D ScreenPosition;
+			if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPosition))
+			{
+				float Distance = FVector2D::Distance(MousePosition, ScreenPosition);
+				if (Distance < BestDistance)
+				{
+					BestDistance = Distance;
+					ClosestOffset = Offset;
+					bFound = true;
+				}
+			}
+		}
+
+		// Display on screen for any hovered goal offsets
+		if (bFound)
+		{
+			if (!CurrentGoalTarget && GoalTargetClass)
+			{
+				CurrentGoalTarget = CreateWidget<UUserWidget>(PC, GoalTargetClass);
+				if (CurrentGoalTarget)
+					CurrentGoalTarget->AddToViewport();
+			}
+
+			if (CurrentGoalTarget)
+			{
+				FVector2D ScreenPos;
+				UGameplayStatics::ProjectWorldToScreen(PC, ClosestOffset, ScreenPos);
+				Cast<UGoalTarget>(CurrentGoalTarget)->SetScreenPosition(ScreenPos);
+			}
+
+			// Click to perform goal kick
+			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))
+			{
+				SelectedTarget = ClosestOffset;
+				PerformGoalKick();
+				EndGoalKick();
+			}
+		}
+		else
+		{
+			// Remove from screen for any unhovered goal offsets
+			if (CurrentGoalTarget)
+			{
+				CurrentGoalTarget->RemoveFromParent();
+				CurrentGoalTarget = nullptr;
+			}
+		}
+	}
+	
+	// Ninja skills recharge implementation updates
+	if (FireKickUsage < FireKickMax)
+		FireKickUsage = FMath::Min(FireKickUsage + KickRechargeRate * DeltaTime, FireKickMax);
+	if (DashKickUsage < DashKickMax)
+		DashKickUsage = FMath::Min(DashKickUsage + KickRechargeRate * DeltaTime, DashKickMax);
+	if (BananaKickUsage < BananaKickMax)
+		BananaKickUsage = FMath::Min(BananaKickUsage + KickRechargeRate * DeltaTime, BananaKickMax);
+
+	// Fire Ninja kick UI updates
+	if (bIsChargingKick)
+	{
+		CurrentKickCharge = FMath::Min(CurrentKickCharge + DeltaTime, MaxKickCharge);
+		if (InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
+	}
+	
+	// All UI updates
+	if (InGameUI)
+		InGameUI->UpdateValues();
+	
+}
+
+/**
+ *This function implements the pausing of the game.
+ */
+void ASpotsGameCharacter::PauseGame()
+{
+	if(!UGameplayStatics::IsGamePaused(GetWorld()))
+	{
+		UGameplayStatics::SetGamePaused(GetWorld(), true);
+		UPauseMenu* PauseMenu = Cast<UPauseMenu>(CreateWidget(GetGameInstance(),PauseMenuClass));
+		if(PauseMenu)
+		{
+			GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(true);
+			GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeUIOnly());
+			PauseMenu->AddToViewport();
+		}
+	}
+}
+
+
+
+///////////////////////////////////////////PLAYER STATUS UPDATE///////////////////////////////////////////
+
+/**
+ * This function implements the earning of experience points for player to increase stamina and kick performance.
+ */
+void ASpotsGameCharacter::AddEXP(int EXPToAdd)
+{
+	CurrentEXP += EXPToAdd;
+	while(CurrentEXP > EXPToLevel)
+	{
+		CurrentEXP -= EXPToLevel;
+		EXPToLevel *= IncreaseMultiplier;
+		KickPower *= IncreaseMultiplier;
+		MaxStamina *= IncreaseMultiplier;
+		ReduceStamina(-MaxStamina);
+	}
+	InGameUI->UpdateValues();
+}
+
+
+
+///////////////////////////////////////////PLAYER MOVEMENT CONSTRAINTS///////////////////////////////////////////
+
+/**
+ * This function implements regeneration of player's stamina when player does not sprint.
+*/
+void ASpotsGameCharacter::StartStaminaRegen()
+{
+	if (!bIsSprinting)
+	{
+		bIsStaminaRegen = true;
+	}
+}
+
+/**
+ * This function implements reduction of player's stamina as player sprints.
+ */
 void ASpotsGameCharacter::ReduceStamina(float Amount)
 {
 	CurrentStamina = FMath::Clamp(CurrentStamina - Amount,0, MaxStamina);
@@ -244,159 +416,41 @@ void ASpotsGameCharacter::ReduceStamina(float Amount)
 	}
 }
 
-void ASpotsGameCharacter::AddEXP(int EXPToAdd)
-{
-	CurrentEXP += EXPToAdd;
-	while(CurrentEXP > EXPToLevel)
-	{
-		CurrentEXP -= EXPToLevel;
-		EXPToLevel *= IncreaseMultiplier;
-		KickPower *= IncreaseMultiplier;
-		MaxStamina *= IncreaseMultiplier;
-		ReduceStamina(-MaxStamina);
-	}
-	InGameUI->UpdateValues();
-}
 
-void ASpotsGameCharacter::PauseGame()
+///////////////////////////////////////////PLAYER UNIVERSAL SKILLS///////////////////////////////////////////
+
+/**
+ * This function implements the sprinting start action of player based on stamina.
+ */
+void ASpotsGameCharacter::SprintStart()
 {
-	if(!UGameplayStatics::IsGamePaused(GetWorld()))
+	if (!bIsSprinting)
 	{
-		UGameplayStatics::SetGamePaused(GetWorld(), true);
-		UPauseMenu* PauseMenu = Cast<UPauseMenu>(CreateWidget(GetGameInstance(),PauseMenuClass));
-		if(PauseMenu)
+		if (CurrentStamina > 0)
 		{
-			GetWorld()->GetFirstPlayerController()->SetShowMouseCursor(true);
-			GetWorld()->GetFirstPlayerController()->SetInputMode(FInputModeUIOnly());
-			PauseMenu->AddToViewport();
+			GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
+			bIsSprinting = true;
+			bIsStaminaRegen = false;
 		}
 	}
 }
 
-void ASpotsGameCharacter::StartStun()
+/**
+ * This function implements the sprinting end action of player based on stamina.
+ */
+void ASpotsGameCharacter::SprintEnd()
 {
-	bIsStunned = true;
-	if (StunSound)
+	if (bIsSprinting)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, StunSound, GetActorLocation());
+		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
+		bIsSprinting = false;
+		GetWorld()->GetTimerManager().SetTimer(StaminaRegenHandle, this, &ASpotsGameCharacter::StartStaminaRegen, StaminaRefreshCooldown);
 	}
-	GetWorld()->GetTimerManager().SetTimer(StunHandle, this, &ASpotsGameCharacter::EndStun, 2);
 }
 
-void ASpotsGameCharacter::EndStun()
-{
-	bIsStunned = false; 
-}
-
-void ASpotsGameCharacter::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-	// Recharge kick usage
-	if (FireKickUsage < FireKickMax)
-		FireKickUsage = FMath::Min(FireKickUsage + KickRechargeRate * DeltaTime, FireKickMax);
-
-	if (DashKickUsage < DashKickMax)
-		DashKickUsage = FMath::Min(DashKickUsage + KickRechargeRate * DeltaTime, DashKickMax);
-
-	if (BananaKickUsage < BananaKickMax)
-		BananaKickUsage = FMath::Min(BananaKickUsage + KickRechargeRate * DeltaTime, BananaKickMax);
-
-	if (InGameUI)
-		InGameUI->UpdateValues();
-
-	if (bIsChargingKick)
-	{
-		CurrentKickCharge = FMath::Min(CurrentKickCharge + DeltaTime, MaxKickCharge);
-		if (InGameUI)
-		{
-			InGameUI->UpdateValues();
-		}
-		
-		// // Add debug message display
-		// GEngine->AddOnScreenDebugMessage(0, 0.f, FColor::Red,FString::Printf(TEXT("Charging Kick: %.2f / %.2f"), CurrentKickCharge, MaxKickCharge));
-	}
-
-	if(bIsSprinting)
-    {
-		ReduceStamina(StaminaRate * DeltaTime);
-    }
-    if(bIsStaminaRegen)
-    {
-    	ReduceStamina(-StaminaRate * DeltaTime * 2);
-    }
-    if(CurrentKickTimer < KickCooldown)
-    {
-    	CurrentKickTimer += DeltaTime;
-    	if(InGameUI)
-    	{
-    		InGameUI->UpdateValues();
-    	}
-    }
-
-	if (bQTEActive && TargetGoal)
-	{
-		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		float BestDist = 50.f; // Max screen hover range
-		FVector2D MousePos;
-		PC->GetMousePosition(MousePos.X, MousePos.Y);
-
-		FVector ClosestOffset;
-		bool bFound = false;
-
-		for (const FVector& Offset : TargetGoal->GoalKickOffsets)
-		{
-			FVector2D ScreenPos;
-			if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPos))
-			{
-				float Distance = FVector2D::Distance(MousePos, ScreenPos);
-				if (Distance < BestDist)
-				{
-					BestDist = Distance;
-					ClosestOffset = Offset;
-					bFound = true;
-				}
-			}
-		}
-
-		// If hovering, show indicator
-		if (bFound)
-		{
-			if (!CurrentGoalTarget && GoalTargetClass)
-			{
-				CurrentGoalTarget = CreateWidget<UUserWidget>(PC, GoalTargetClass);
-				if (CurrentGoalTarget)
-					CurrentGoalTarget->AddToViewport();
-			}
-
-			if (CurrentGoalTarget)
-			{
-				FVector2D ScreenPos;
-				UGameplayStatics::ProjectWorldToScreen(PC, ClosestOffset, ScreenPos);
-				Cast<UGoalTarget>(CurrentGoalTarget)->SetScreenPosition(ScreenPos);
-			}
-
-			// Handle mouse click
-			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))
-			{
-				SelectedTarget = ClosestOffset;
-				PerformGoalKick();
-				FinishGoalKick();
-			}
-		}
-		else
-		{
-			// Remove if no longer hovering
-			if (CurrentGoalTarget)
-			{
-				CurrentGoalTarget->RemoveFromParent();
-				CurrentGoalTarget = nullptr;
-			}
-		}
-	}
-
-}
-
+/**
+ * This function implements the ability of player to interact or use item in the game environment.
+ */
 void ASpotsGameCharacter::Use()
 {
 	FVector Start = GetActorLocation();
@@ -439,6 +493,9 @@ void ASpotsGameCharacter::Use()
 	
 }
 
+/**
+ * This function implements the normal kick action for player to perform basic forward kick to the ball.
+ */
 void ASpotsGameCharacter::Kick()
 {
 	if (CurrentKickTimer >= KickCooldown)
@@ -473,7 +530,7 @@ void ASpotsGameCharacter::Kick()
 				AEnemy* Enemy = Cast<AEnemy>(Hit.GetActor());
 				if (Enemy)
 				{
-					if (bPlayerKicks == false)
+					if (bPlayerKicks == false) // Flag modifier to not kick and ragdoll at the same time
 					{
 						Enemy->Ragdoll();
 						FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
@@ -500,131 +557,321 @@ void ASpotsGameCharacter::Kick()
 		}
 	}
 	bPlayerKicks = false;
-
-
 }
 
-void ASpotsGameCharacter::DashKick()
+//=========================GOAL KICK IMPLEMENTATION=========================//
+
+/**
+ * This function implements the start of goal kick for player (any Ninja) to perform precise target position to goal. 
+ */
+void ASpotsGameCharacter::StartGoalKick()
 {
-    // Only allow dash kick if in wind ninja skin
-    if (CurrentNinjaType != ENinjaType::Wind || bIsDashing || DashKickUsage < 1.0f)
-    {
-        return;
-    }
-
-	DashKickUsage -= 1.0f;
-
-    // Check if there's a ball in front of the player
-    FVector StartLocation = GetActorLocation();
-    FVector EndLocation = StartLocation + GetActorForwardVector() * BallAttachDistance;
-    
-    TArray<FHitResult> Hits;
-    FCollisionShape Sphere = FCollisionShape::MakeSphere(100.f); // Adjust sphere radius as needed
-    bool bHit = GetWorld()->SweepMultiByChannel(
-        Hits,
-        StartLocation,
-        EndLocation,
-        FQuat::Identity,
-        ECC_WorldDynamic,
-        Sphere
-    );
-
-    ABall* NearbyBall = nullptr;
-    if (bHit)
-    {
-        for (FHitResult Hit : Hits)
-        {
-            NearbyBall = Cast<ABall>(Hit.GetActor());
-            if (NearbyBall)
-            {
-                break;
-            }
-        }
-    }
-
-    // Attach ball if found
-    if (NearbyBall)
-    {
-        // Disable ball physics temporarily
-        NearbyBall->BallMesh->SetSimulatePhysics(false);
-        
-        // Attach to player (in front)
-        FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, false);
-        NearbyBall->AttachToComponent(GetMesh(), Rules, FName("hand_r")); // Or create a socket in front of character
-        
-        // Store reference to attached ball
-        CurrentlyAttachedBall = NearbyBall;
-    }
-
-    // Start dash
-    bIsDashing = true;
-    
-    // Calculate dash destination
-    FVector DashDirection = GetActorForwardVector();
-    FVector DashTarget = GetActorLocation() + DashDirection * DashDistance;
-
-    // Perform dash (we'll use a timer for smooth movement)
-    float DashTimeElapsed = 0.f;
-    FVector DashStartLocation = GetActorLocation();
-    
-    GetWorld()->GetTimerManager().SetTimer(
-        DashTimerHandle,
-        [this, DashStartLocation, DashTarget, DashTimeElapsed]() mutable
-        {
-            DashTimeElapsed += GetWorld()->GetDeltaSeconds();
-            float Alpha = FMath::Clamp(DashTimeElapsed / DashDuration, 0.f, 1.f);
-            
-            // Smooth interpolation (ease out)
-            Alpha = FMath::Sin(Alpha * PI * 0.5f);
-            
-            FVector NewLocation = FMath::Lerp(DashStartLocation, DashTarget, Alpha);
-            SetActorLocation(NewLocation, true); // Sweep to avoid clipping through walls
-            
-            if (Alpha >= 1.f)
-            {
-                // Dash complete
-                bIsDashing = false;
-                GetWorld()->GetTimerManager().ClearTimer(DashTimerHandle);
-                
-                // Release ball if attached
-                if (CurrentlyAttachedBall)
-                {
-                    CurrentlyAttachedBall->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-                    CurrentlyAttachedBall->BallMesh->SetSimulatePhysics(true);
-                    
-                    // Apply forward momentum to ball
-                    FVector LaunchDirection = GetActorForwardVector();
-                    CurrentlyAttachedBall->BallMesh->AddImpulse(LaunchDirection*1000, NAME_None, true);
-                    
-                    CurrentlyAttachedBall = nullptr;
-                }
-            }
-        },
-        GetWorld()->GetDeltaSeconds(),
-        true
-    );
-	
-	if (DashSound)
-    {
-        UGameplayStatics::PlaySoundAtLocation(this, DashSound, GetActorLocation());
-    }
-}
-
-void ASpotsGameCharacter::FireKick()
-{
+	// Check for player has kick to prevent ragdoll
 	bPlayerKicks = true;
 
-	// Only allow fire kick if in fire ninja skin
-	if (CurrentNinjaType != ENinjaType::Fire || FireKickUsage < 1.0f)
+	
+	//// NO ACTIVATION WHEN!!! ////
+	
+	// 1. Activated second time!
+	if (bQTEActive) return;
+
+	// 2. No goal and no optimum shooting distance
+	AGoal* ClosestGoal = nullptr;
+	float MinDistance = FLT_MAX;
+	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
 	{
-		return;
+		AGoal* Goal = *It;
+		float Dist = FVector::Dist(GetActorLocation(), Goal->GetActorLocation());
+		if (Dist < MinDistance)
+		{
+			MinDistance = Dist;
+			ClosestGoal = Goal;
+		}
+	}
+	if (!ClosestGoal || MinDistance > 2500.f) return;
+	
+	// 3. Player not infront of goal
+	FVector Forward = GetActorForwardVector();
+	FVector ToGoal = (ClosestGoal->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+	if (FVector::DotProduct(Forward, ToGoal) < 0.3f) return;
+	
+	// 4. No ball infront of player
+	bool bHasBall = false;
+	FVector Location = GetActorLocation() + GetActorForwardVector() * 300;
+	TArray<FHitResult> Hits;
+	FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
+	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
+	for (const FHitResult& Hit : Hits)
+	{
+		if (Cast<ABall>(Hit.GetActor()))
+		{
+			bHasBall = true;
+			break;
+		}
+	}
+	if (!bHasBall) return;
+
+	
+	//// ONLY ACTIVATE GOAL KICK WITH QTE////
+
+	// Show mouse cursor for precise aim
+	TargetGoal = ClosestGoal;
+	APlayerController* PlayerController = Cast<APlayerController>(Controller);
+	if (PlayerController)
+	{
+		PlayerController->bShowMouseCursor=true;
+	}
+	bQTEActive = true;
+	
+	// Goal target offsets UI updates
+	if (CurrentGoalTarget)
+	{
+		CurrentGoalTarget->RemoveFromParent();
+		CurrentGoalTarget = nullptr;
+	}
+	
+	// QTE settings of 1.5s rate for slow-mo effect
+	GetWorldTimerManager().SetTimer(QTETimerHandle, this, &ASpotsGameCharacter::EndGoalKick, 1.5f, false);
+	FTimerHandle DelayHandle;
+	GetWorld()->GetTimerManager().SetTimer(DelayHandle, [this]()
+	{
+		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 0.2f);
+	}, 0.05f, false); 
+	
+}
+
+/**
+ * This function implements the end of goal kick for player (any Ninja) to perform precise target position to goal. 
+ */
+void ASpotsGameCharacter::EndGoalKick()
+{
+	// Resets QTE inactive state
+	bQTEActive = false;
+
+	// Resets invisible mouse cursor
+	APlayerController* PlayerController = Cast<APlayerController>(Controller);
+	if (PlayerController)
+	{
+		PlayerController->bShowMouseCursor=false;
+	}	
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+
+	// Removes all goal target offsets UI 
+	if (CurrentGoalTarget)
+	{
+		CurrentGoalTarget->RemoveFromParent();
+		CurrentGoalTarget = nullptr;
 	}
 
+	// Resets back to normal time
+	GetWorldTimerManager().ClearTimer(QTETimerHandle);
+
+	// Resets player without current kick
+	bPlayerKicks = false;
+
+}
+
+/**
+ *This function implements the part of goal kick implementation for updates on hovered goal target offsets. 
+ */
+FVector ASpotsGameCharacter::HoveredGoalTarget()
+{
+	// No hovered goal offsets
+	if (!TargetGoal) return FVector::ZeroVector;
+
+	// Determined by mouse position
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	FVector2D MousePos;
+	PC->GetMousePosition(MousePos.X, MousePos.Y);
+
+	// Determined by closest hovered goal offsets
+	float BestDist = 50.f;
+	FVector ClosestOffset = FVector::ZeroVector;
+	bool bFound = false;
+	
+	for (const FVector& Offset : TargetGoal->GoalKickOffsets)
+	{
+		FVector2D ScreenPos;
+		if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPos))
+		{
+			float Dist = FVector2D::Distance(MousePos, ScreenPos);
+			if (Dist < BestDist)
+			{
+				BestDist = Dist;
+				ClosestOffset = Offset;
+				bFound = true;
+			}
+		}
+	}
+
+	return bFound ? ClosestOffset : FVector::ZeroVector;
+}
+
+/**
+ * This function implements the action of goal kick for player (any Ninja) to perform precise target position to goal. 
+ */
+void ASpotsGameCharacter::PerformGoalKick()
+{
+	// No selected target goal position
+    if (!TargetGoal || SelectedTarget.IsZero()) return;
+
+    // Check ball infront to kick
+    FVector Location = GetActorLocation() + GetActorForwardVector() * 200;
+    TArray<FHitResult> Hits;
+    FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
+    GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
+	DrawDebugBox(GetWorld(), Location, FVector(50.f, 100.f, 150.f), FQuat::Identity, FColor::White, false, 5.f, 0, 2.f);
+
+    for (FHitResult Hit : Hits)
+    {
+        if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
+        {
+            ////// Projectile Trajectory of Goal Kick //////
+            FVector StartPosition = Ball->GetActorLocation();
+            FVector TargetPosition = SelectedTarget;
+            
+            // Total launch velocity to target goal offset
+            FVector LaunchVelocity = ProjectileVelocity(StartPosition, TargetPosition);
+            
+            // Draw out projectile trajectory
+        	DrawProjectileArc(StartPosition, LaunchVelocity, 0.05f, 2.0f); 
+
+            // Update ball state
+            Ball->BallMesh->SetPhysicsLinearVelocity(LaunchVelocity, false);
+            Ball->LastTouch = this;
+        	
+            break;
+        }
+    }
+}
+
+/**
+ * This function implements the part of goal kick implementation to calculate projectile velocity of the goal kick. 
+ * @param StartPosition Starting point of ball kicked
+ * @param Velocity Total launch velocity
+ * @param TimeStep Time step to draw
+ * @param TotalTime Total time display
+ */
+void ASpotsGameCharacter::DrawProjectileArc(FVector StartPosition, FVector Velocity, float TimeStep, float TotalTime)
+{
+	const FVector GravityVector = FVector(0, 0, GetWorld()->GetGravityZ());
+    
+	FVector PreviousPos = StartPosition;
+	for (float Time = TimeStep; Time <= TotalTime; Time += TimeStep)
+	{
+		FVector CurrentPos = StartPosition + Velocity * Time + 0.5f * GravityVector * Time * Time;
+		DrawDebugLine(GetWorld(), PreviousPos, CurrentPos, FColor::White, false, 5.f, 0, 1.5f);
+		PreviousPos = CurrentPos;
+	}
+}
+
+/**
+ * This function implements the part of goal kick implementation to calculate projectile velocity of the goal kick. 
+ * @param StartPosition Starting point of ball kicked
+ * @param TargetPosition Target point of goal post
+ * @return Total launch velocity
+ */
+FVector ASpotsGameCharacter::ProjectileVelocity(const FVector& StartPosition, const FVector& TargetPosition)
+{
+    // Physics constants
+    const float Gravity = GetWorld()->GetGravityZ() * -1; 
+    const float ArcHeight = 300.f;
+    
+    // Horizontal and vertical distances
+    FVector HorizontalDelta = TargetPosition - StartPosition;
+    HorizontalDelta.Z = 0; 
+
+	// Eventual distance and height
+    float Distance2D = HorizontalDelta.Size();
+    float HeightDelta = TargetPosition.Z - StartPosition.Z;
+    
+    // Initial velocity components
+    float Time = FMath::Sqrt(2 * (ArcHeight - HeightDelta) / Gravity) + FMath::Sqrt(2 * ArcHeight / Gravity);
+
+	// Horizontal and vertical speed
+    float HorizontalSpeed = Distance2D / Time;
+    float VerticalSpeed = FMath::Sqrt(2 * Gravity * ArcHeight);
+    
+    // Velocity vector
+    FVector LaunchVelocity = HorizontalDelta.GetSafeNormal() * HorizontalSpeed;
+    LaunchVelocity.Z = VerticalSpeed;
+    
+    return LaunchVelocity;
+}
+
+
+
+///////////////////////////////////////////NINJA CUSTOM SKILLS///////////////////////////////////////////
+
+/**
+ * This function implements the switching of Ninja skin based on chosen Ninja type.
+ * @param NewNinjaType Ninja type selected to change
+ */
+void ASpotsGameCharacter::ChangeNinjaSkin(ENinjaType NewNinjaType)
+{
+	if (GetMesh() && GetMesh()->GetMaterials().Num() >= 2)
+	{
+		// Sound effect for skin change
+		if (SkinChangeSound)
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, SkinChangeSound, GetActorLocation());
+		}
+
+		// Switch Ninja upper and lower body skin based on chosen Ninja type
+		CurrentNinjaType = NewNinjaType;
+		switch (CurrentNinjaType)
+		{
+		case ENinjaType::Fire:
+			GetMesh()->SetMaterial(0, FireMaterial1);
+			GetMesh()->SetMaterial(1, FireMaterial2);
+			break;
+                
+		case ENinjaType::Banana:
+			GetMesh()->SetMaterial(0, BananaMaterial1);
+			GetMesh()->SetMaterial(1, BananaMaterial2);
+			break;
+                
+		case ENinjaType::Wind:
+			GetMesh()->SetMaterial(0, WindMaterial1);
+			GetMesh()->SetMaterial(1, WindMaterial2);
+			break;
+                
+		case ENinjaType::Default:
+		default:
+			GetMesh()->SetMaterial(0, DefaultMaterial1);
+			GetMesh()->SetMaterial(1, DefaultMaterial2);
+			break;
+		}
+        
+		// Update UI for selected Ninja type
+		if (InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
+	}
+}
+
+//=========================FIRE KICK IMPLEMENTATION=========================//
+
+/**
+ * This function implements the action of fire kick for Fire Ninja to perform powerful kick
+ * where any enemy that touches the fire ball will be exploded away. 
+ */
+void ASpotsGameCharacter::FireKick()
+{
+	// Check for player has kick to prevent ragdoll
+	bPlayerKicks = true;
+
+	////// ONLY FIRE NINJA WITH AVAILABLE KICK USAGE //////
+	if (CurrentNinjaType != ENinjaType::Fire || FireKickUsage < 1) return;
+
+	// Sound effect for fire kick
 	if (FireKickSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, FireKickSound, GetActorLocation());
 	}
 
+	// Check ball infront to kick
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
 	TArray<FHitResult> Hits;
 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
@@ -637,58 +884,71 @@ void ASpotsGameCharacter::FireKick()
 			ABall* Ball = Cast<ABall>(Hit.GetActor());
 			if (Ball)
 			{
-				FireKickUsage -= 1.0f;
+				// Reduce fire kick usage
+				FireKickUsage -= 1;
+				
 				// Apply fire ball effect
-				Ball->SetFireBallState(true, 2.0f);
+				Ball->SetFireBall(true, 2);
 
 				// Apply powerful forward kick with slight upward angle
-				FVector LaunchDirection = (GetActorForwardVector() * 0.5f);
+				FVector LaunchDirection = (GetActorForwardVector() * 0.5);
 				LaunchDirection.Normalize();
+
+				// Update ball state
 				Ball->BallMesh->AddImpulse(LaunchDirection * KickPower, NAME_None, true);
-                
 				Ball->LastTouch = this;
 			}
 		}
 	}
-
+	// Resets player without current kick
 	bPlayerKicks = false;
 
 }
 
-void ASpotsGameCharacter::BananaKickStart(bool bLeftKick)
-{
-	// Only allow banana kick if in banana ninja skin
-	if (CurrentNinjaType != ENinjaType::Banana || BananaKickUsage < 1.0f)
-	{
-		return;
-	}
+//=========================BANANA KICK IMPLEMENTATION=========================//
 
+/**
+ * This function implements the start of banana kick for Banana Ninja to perform curved kick
+ * where the kicked ball spins and curve its trajectory.
+ * @param bLeftKick Left or right directional kick
+ */
+void ASpotsGameCharacter::StartBananaKick(bool bLeftKick)
+{
+	////// ONLY BANANA NINJA WITH AVAILABLE KICK USAGE //////
+	if (CurrentNinjaType != ENinjaType::Banana || BananaKickUsage < 1.0f) return;
+
+	// Check for player has kick to prevent ragdoll
+	bPlayerKicks = true;
+
+	// Reduce banana kick usage
 	BananaKickUsage -= 1.0f;
+
+	// Check banana kick state
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
 	CurrentKickCharge = 0;
+
+	// Update banana kick charging kick UI
 	if (InGameUI)
 	{
 		InGameUI->UpdateValues();
 	}
-	bPlayerKicks = true;
 
 }
 
 
-
-void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
+/**
+ * This function implements the end of banana kick for Banana Ninja to perform curved kick
+ * where the kicked ball spins and curve its trajectory.
+ * @param bLeftKick Left or right directional kick
+ */
+void ASpotsGameCharacter::EndBananaKick(bool bLeftKick)
 {
-	// No charging kick 
-	// Only allow banana kick if in banana ninja skin
-	if (CurrentNinjaType != ENinjaType::Banana || !bIsChargingKick)
-	{
-		return;
-	}
+	////// ONLY BANANA NINJA WITH CHARGING KICK //////
+	if (CurrentNinjaType != ENinjaType::Banana || !bIsChargingKick) return;
 
-	// Marked kick origin
+	// Check ball infront to kick
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
-	// Detect collision
 	TArray<FHitResult> Hits;
 	FCollisionShape Cube = FCollisionShape::MakeBox(FVector(KickOffset));
 	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Cube);
@@ -712,7 +972,7 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 				// Impulse of forward, upward & side  
 				FVector LaunchDirection = (GetActorForwardVector() * ForwardComponent) + (FVector::UpVector * UpwardComponent) + ((bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * SideComponent);
 				LaunchDirection.Normalize();
-				FVector TotalImpulse = LaunchDirection * KickBananaPower * ChargeMultiplier;
+				FVector TotalImpulse = LaunchDirection * BananaKickPower * ChargeMultiplier;
 				// Imaginary kick trajectory
 				DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Yellow, false, 2, 0, 2);
 				Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
@@ -723,11 +983,11 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 				SpinAxis.Normalize();
 				float SpinStrength = CurveForce * SpinPowerMultiplier * ChargeRatio;
 
-				// Add rotational force/ torque to spin ball 
+				// Rotational force/ torque to spin ball 
 				Ball->BallMesh->AddTorqueInRadians(SpinAxis * SpinStrength, NAME_None, true);
-
 				Ball->LastTouch = this;
 
+				// Sound effect for fire kick
 				if (BananaKickSound)
 				{
 					UGameplayStatics::PlaySoundAtLocation(this, BananaKickSound, GetActorLocation());
@@ -736,282 +996,153 @@ void ASpotsGameCharacter::BananaKickEnd(bool bLeftKick)
 		}
 	}
 
-	// Reset charging
+	// Reset banana kick state
 	bIsChargingKick = false;
 	CurrentKickCharge = 0;
 
+	// Update banana kick charging kick UI
 	if (InGameUI)
 	{
 		InGameUI->UpdateValues();
 	}
 
+	// Resets player without current kick
 	bPlayerKicks = false;
 
 }
 
-void ASpotsGameCharacter::SprintStart()
+//=========================DASH KICK IMPLEMENTATION=========================//
+
+/**
+ * This function implements the action of dash kick for Wind Ninja to perform dashing forward
+ * swiftly with the ball carried together or without too.
+ */
+void ASpotsGameCharacter::DashKick()
 {
-	if (!bIsSprinting)
-	{
-		if (CurrentStamina > 0)
-		{
-			GetCharacterMovement()->MaxWalkSpeed += SprintAmount;
-			bIsSprinting = true;
-			bIsStaminaRegen = false;
-		}
-	}
-}
+	////// ONLY WIND NINJA WITH AVAILABLE KICK USAGE //////
+    if (CurrentNinjaType != ENinjaType::Wind || DashKickUsage < 1 || bIsDashing ) return;
 
-void ASpotsGameCharacter::SprintEnd()
-{
-	if (bIsSprinting)
-	{
-		GetCharacterMovement()->MaxWalkSpeed -= SprintAmount;
-		bIsSprinting = false;
-		GetWorld()->GetTimerManager().SetTimer(StaminaRegenHandle, this, &ASpotsGameCharacter::StartStaminaRegen, StaminaRefreshCooldown);
-	}
-}
+	// Reduce dash kick usage
+	DashKickUsage -= 1;
 
-void ASpotsGameCharacter::StartGoalKick()
-{
-
-	bPlayerKicks = true;
-
-	if (bQTEActive) return;
-	
-	AGoal* ClosestGoal = nullptr;
-	float MinDist = FLT_MAX;
-	for (TActorIterator<AGoal> It(GetWorld()); It; ++It)
-	{
-		AGoal* Goal = *It;
-		float Dist = FVector::Dist(GetActorLocation(), Goal->GetActorLocation());
-		if (Dist < MinDist)
-		{
-			MinDist = Dist;
-			ClosestGoal = Goal;
-		}
-	}
-	
-	// Don't activate if no goal found
-	if (!ClosestGoal || MinDist > 2500.f) return;
-	
-	// Only activate if player can see the goal
-	FVector Forward = GetActorForwardVector();
-	FVector ToGoal = (ClosestGoal->GetActorLocation() - GetActorLocation()).GetSafeNormal();
-	if (FVector::DotProduct(Forward, ToGoal) < 0.3f) return; // Not in front
-	
-	// Is there a ball in front?
-	bool bHasBall = false;
-	FVector Location = GetActorLocation() + GetActorForwardVector() * 300;
-	TArray<FHitResult> Hits;
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
-	GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
-	
-	for (const FHitResult& Hit : Hits)
-	{
-		if (Cast<ABall>(Hit.GetActor()))
-		{
-			bHasBall = true;
-			break;
-		}
-	}
-	if (!bHasBall) return;
-	
-	// Activate QTE
-	TargetGoal = ClosestGoal;
-	APlayerController* PlayerController = Cast<APlayerController>(Controller);
-	if (PlayerController)
-	{
-		PlayerController->bShowMouseCursor=true;
-	}
-	bQTEActive = true;
-	
-	// Spawn indicator immediately (in Tick)
-	if (CurrentGoalTarget)
-	{
-		CurrentGoalTarget->RemoveFromParent();
-		CurrentGoalTarget = nullptr;
-	}
-	
-	// Set short QTE duration (1.5s)
-	GetWorldTimerManager().SetTimer(QTETimerHandle, this, &ASpotsGameCharacter::FinishGoalKick, 1.5f, false);
-	
-	// Apply slow-mo after widgets can appear
-	FTimerHandle DelayHandle;
-	GetWorld()->GetTimerManager().SetTimer(DelayHandle, [this]()
-	{
-		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 0.2f);
-	}, 0.05f, false); // Give widgets a tiny frame to load
-	
-
-
-}
-
-void ASpotsGameCharacter::FinishGoalKick()
-{
-	bQTEActive = false;
-	APlayerController* PlayerController = Cast<APlayerController>(Controller);
-	if (PlayerController)
-	{
-		PlayerController->bShowMouseCursor=false;
-	}	
-	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
-
-	if (CurrentGoalTarget)
-	{
-		CurrentGoalTarget->RemoveFromParent();
-		CurrentGoalTarget = nullptr;
-	}
-
-	GetWorldTimerManager().ClearTimer(QTETimerHandle);
-	bPlayerKicks = false;
-
-}
-
-FVector ASpotsGameCharacter::GetHoveredGoalTarget()
-{
-	if (!TargetGoal) return FVector::ZeroVector;
-
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	FVector2D MousePos;
-	PC->GetMousePosition(MousePos.X, MousePos.Y);
-
-	float BestDist = 50.f;
-	FVector ClosestOffset = FVector::ZeroVector;
-	bool bFound = false;
-
-	for (const FVector& Offset : TargetGoal->GoalKickOffsets)
-	{
-		FVector2D ScreenPos;
-		if (UGameplayStatics::ProjectWorldToScreen(PC, Offset, ScreenPos))
-		{
-			float Dist = FVector2D::Distance(MousePos, ScreenPos);
-			if (Dist < BestDist)
-			{
-				BestDist = Dist;
-				ClosestOffset = Offset;
-				bFound = true;
-			}
-		}
-	}
-
-	return bFound ? ClosestOffset : FVector::ZeroVector;
-}
-
-void ASpotsGameCharacter::PerformGoalKick()
-{
-    if (!TargetGoal || SelectedTarget.IsZero())
-    {
-        UE_LOG(LogTemp, Warning, TEXT("No target selected for goal kick"));
-        return;
-    }
-
-    // Find the ball to kick
-    FVector Location = GetActorLocation() + GetActorForwardVector() * 200;
+	// Check ball infront to dash along
+    FVector StartLocation = GetActorLocation();
+    FVector EndLocation = StartLocation + GetActorForwardVector() * BallAttachDistance;
     TArray<FHitResult> Hits;
-    FCollisionShape Sphere = FCollisionShape::MakeSphere(200);
-    GetWorld()->SweepMultiByChannel(Hits, Location, Location, GetActorQuat(), ECC_WorldDynamic, Sphere);
-
-    // Show kick detection area
-	DrawDebugBox(GetWorld(), Location, FVector(50.f, 100.f, 150.f), FQuat::Identity, FColor::White, false, 5.f, 0, 2.f);
-
-    for (FHitResult Hit : Hits)
+    FCollisionShape Sphere = FCollisionShape::MakeSphere(100); // Adjust sphere radius as needed
+    bool bHit = GetWorld()->SweepMultiByChannel(Hits,StartLocation,EndLocation,FQuat::Identity,ECC_WorldDynamic,Sphere);
+    ABall* NearbyBall = nullptr;
+    if (bHit)
     {
-        if (ABall* Ball = Cast<ABall>(Hit.GetActor()))
+        for (FHitResult Hit : Hits)
         {
-            // Calculate projectile trajectory to hit the exact target position
-            FVector StartPos = Ball->GetActorLocation();
-            FVector TargetPos = SelectedTarget;
-            
-            // Calculate initial velocity needed to reach target
-            FVector LaunchVelocity = CalculateProjectileVelocity(StartPos, TargetPos);
-            
-            // Show calculated trajectory
-            // DrawDebugLine(GetWorld(), StartPos, TargetPos, FColor::Orange, false, 5.f, 0, 2.f);
-        	DrawProjectileArc(StartPos, LaunchVelocity, 0.05f, 2.0f); 
-
-            // Apply the calculated velocity
-            Ball->BallMesh->SetPhysicsLinearVelocity(LaunchVelocity, false);
-            Ball->LastTouch = this;
-
-        	
-            break;
+            NearbyBall = Cast<ABall>(Hit.GetActor());
+            if (NearbyBall)
+            {
+                break;
+            }
         }
     }
+
+    if (NearbyBall)
+    {
+        // Disable ball physics temporarily
+        NearbyBall->BallMesh->SetSimulatePhysics(false);
+        
+        // Attach ball to player to dash along too
+        FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, false);
+        NearbyBall->AttachToComponent(GetMesh(), Rules, FName("hand_r")); 
+    	CurrentlyAttachedBall = NearbyBall;
+    }
+	bIsDashing = true;
+    
+    // Dash direction and location
+    FVector DashDirection = GetActorForwardVector();
+    FVector DashTarget = GetActorLocation() + DashDirection * DashDistance;
+
+    // Dash duration with smooth transition
+    float DashTimeElapsed = 0;
+    FVector DashStartLocation = GetActorLocation();
+    GetWorld()->GetTimerManager().SetTimer(
+        DashTimerHandle,
+        [this, DashStartLocation, DashTarget, DashTimeElapsed]() mutable
+        {
+            DashTimeElapsed += GetWorld()->GetDeltaSeconds();
+            float Alpha = FMath::Clamp(DashTimeElapsed / DashDuration, 0, 1);
+            
+            // Smooth interpolation with ease out
+            Alpha = FMath::Sin(Alpha * PI * 0.5);
+            
+            FVector NewLocation = FMath::Lerp(DashStartLocation, DashTarget, Alpha);
+            SetActorLocation(NewLocation, true); 
+            
+            if (Alpha >= 1)
+            {
+                // Complete dash
+                bIsDashing = false;
+                GetWorld()->GetTimerManager().ClearTimer(DashTimerHandle);
+                
+                if (CurrentlyAttachedBall)
+                {
+                	// Release ball when attached
+                    CurrentlyAttachedBall->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+                    CurrentlyAttachedBall->BallMesh->SetSimulatePhysics(true);
+                    
+                    // Apply forward momentum to ball
+                    FVector LaunchDirection = GetActorForwardVector();
+                    CurrentlyAttachedBall->BallMesh->AddImpulse(LaunchDirection*1000, NAME_None, true);
+                    CurrentlyAttachedBall = nullptr;
+                }
+            }
+        },
+        GetWorld()->GetDeltaSeconds(),
+        true
+    );
+
+	// Sound effect for dash kick
+	if (DashSound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, DashSound, GetActorLocation());
+    }
 }
 
-void ASpotsGameCharacter::DrawProjectileArc(FVector StartPos, FVector Velocity, float TimeStep, float TotalTime)
+
+
+///////////////////////////////////////////ACTIONS ON PLAYER///////////////////////////////////////////
+
+/*
+This function implements stunt start action on player by the enemy.
+*/
+void ASpotsGameCharacter::StartStun()
 {
-	const FVector GravityVector = FVector(0, 0, GetWorld()->GetGravityZ());
-    
-	FVector PreviousPos = StartPos;
-	for (float Time = TimeStep; Time <= TotalTime; Time += TimeStep)
+	bIsStunned = true;
+	if (StunSound)
 	{
-		FVector CurrentPos = StartPos + Velocity * Time + 0.5f * GravityVector * Time * Time;
-		DrawDebugLine(GetWorld(), PreviousPos, CurrentPos, FColor::White, false, 5.f, 0, 1.5f);
-		PreviousPos = CurrentPos;
+		UGameplayStatics::PlaySoundAtLocation(this, StunSound, GetActorLocation());
 	}
+	GetWorld()->GetTimerManager().SetTimer(StunHandle, this, &ASpotsGameCharacter::EndStun, 2);
 }
 
-FVector ASpotsGameCharacter::CalculateProjectileVelocity(const FVector& StartPos, const FVector& TargetPos)
+/*
+This function implements stunt end action on player by the enemy.
+*/
+void ASpotsGameCharacter::EndStun()
 {
-    // Physics constants
-    const float Gravity = GetWorld()->GetGravityZ() * -1; // Get positive gravity value
-    const float DesiredArcHeight = 300.f; // Height of the arc (adjust for desired trajectory)
-    
-    // Calculate horizontal and vertical distances
-    FVector HorizontalDelta = TargetPos - StartPos;
-    HorizontalDelta.Z = 0; // Remove vertical component for horizontal distance
-    
-    float Distance2D = HorizontalDelta.Size();
-    float HeightDelta = TargetPos.Z - StartPos.Z;
-    
-    // Calculate initial velocity components
-    float Time = FMath::Sqrt(2 * (DesiredArcHeight - HeightDelta) / Gravity) + 
-                 FMath::Sqrt(2 * DesiredArcHeight / Gravity);
-    
-    float HorizontalSpeed = Distance2D / Time;
-    float VerticalSpeed = FMath::Sqrt(2 * Gravity * DesiredArcHeight);
-    
-    // Create velocity vector
-    FVector LaunchVelocity = HorizontalDelta.GetSafeNormal() * HorizontalSpeed;
-    LaunchVelocity.Z = VerticalSpeed;
-    
-    return LaunchVelocity;
+	bIsStunned = false; 
 }
 
-void ASpotsGameCharacter::Move(const FInputActionValue& Value)
-{
-	// input is a Vector2D
-	FVector2D MovementVector = Value.Get<FVector2D>();
 
-	if (Controller != nullptr && !bIsStunned)
-	{
-		// find out which way is forward
-		const FRotator Rotation = Controller->GetControlRotation();
-		const FRotator YawRotation(0, Rotation.Yaw, 0);
 
-		// get forward vector
-		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-	
-		// get right vector 
-		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
-		// add movement 
-		AddMovementInput(ForwardDirection, MovementVector.Y);
-		AddMovementInput(RightDirection, MovementVector.X);
-	}
-}
 
-void ASpotsGameCharacter::Look(const FInputActionValue& Value)
-{
-	// input is a Vector2D
-	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
-	if (Controller != nullptr)
-	{
-		// add yaw and pitch input to controller
-		AddControllerYawInput(LookAxisVector.X);
-		AddControllerPitchInput(LookAxisVector.Y);
-	}
-}
+
+
+
+
+
+
+
+
+
+

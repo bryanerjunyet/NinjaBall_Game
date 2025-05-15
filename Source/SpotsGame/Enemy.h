@@ -11,6 +11,9 @@
 #include "SpotsGameCharacter.h"
 #include "Enemy.generated.h"
 
+/**
+ * This class represents the enemy who is the opponent of the sports game character that plays as a enemy Ninja footballer.
+ */
 UCLASS()
 class SPOTSGAME_API AEnemy : public ACharacter
 {
@@ -20,46 +23,50 @@ public:
 	// Sets default values for this character's properties
 	AEnemy();
 
+	//////////////////////Enemy UI Settings//////////////////////
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UPaperSpriteComponent* EnemyMarker;
-
-	UPROPERTY(EditAnywhere)
-	int EXPAmount = 20;
-	UPROPERTY()ASpotsGameCharacter* Player;
+		UPaperSpriteComponent* EnemyMarker;
 	
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-
-	UPROPERTY()
-		ABall* Ball;
-
-	UPROPERTY(EditAnywhere)
-		float RagdollTime = 5;
-	FTimerHandle RagdollTimerHandle;
-
+	//////////////////////Enemy Basic Settings//////////////////////
 	UPROPERTY()
 		UBoxComponent* SpawnerBounds;
 	
+	//////////////////////Enemy Reference Dependencies//////////////////////
+	UPROPERTY()
+		ASpotsGameCharacter* Player;
+	UPROPERTY()
+		ABall* Ball;
+
+	
+	//////////////////////Actions on Enemy//////////////////////
+	
+	// Ragdoll action (by Player)
+	UPROPERTY(EditAnywhere)
+		float RagdollTime = 5;
+	UPROPERTY(EditAnywhere)
+		USoundBase* RagdollSound;
+	FTimerHandle RagdollTimerHandle;
 	void Ragdoll();
 	UFUNCTION()
 		void StopRagdoll();
-
-	UPROPERTY(EditAnywhere)
-		USoundBase* RagdollSound;
-
+	
+	// Explode action (by Fire Ninja with fire ball)
 	UFUNCTION()
 		void ExplodeAway(FVector ExplosionOrigin, float ExplosionForce);
-
 	UFUNCTION()
 		void RecoverFromExplosion();
-
 	UPROPERTY(EditAnywhere)
-		float ExplosionDuration = 2.0f;
-
+		float ExplosionDuration = 2;
 	UPROPERTY(EditAnywhere)
-		float ExplosionUpwardForce = 1000.f;
-
+		float ExplosionUpwardForce = 1000;
 	UPROPERTY(EditAnywhere)
 		USoundBase* ExplodeSound;
+	
+	// Dead action (Player gained experience)
+	UPROPERTY(EditAnywhere)
+		int EXPAmount = 20;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 
 protected:
 	// Called when the game starts or when spawned

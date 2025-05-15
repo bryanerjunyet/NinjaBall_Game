@@ -8,16 +8,14 @@
 // Sets default values
 AMiniMapCamera::AMiniMapCamera()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	// Setup camera settings
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("MiniMapCapture"));
 	RootComponent = SceneCapture;
-
-	// Set Capture settings
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->ProjectionType = ECameraProjectionMode::Orthographic;
-	SceneCapture->OrthoWidth = 2500.0f; // Adjust based on your soccer field
+	SceneCapture->OrthoWidth = 2500; 
 	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
 }
 
@@ -31,6 +29,7 @@ void AMiniMapCamera::BeginPlay()
 		APlayerController* Player = GetWorld()->GetFirstPlayerController();
 		if (Player && Player->GetPawn())
 		{
+			// Follow on top of player
 			TargetActor = Player->GetPawn();
 		}
 	}
@@ -46,12 +45,11 @@ void AMiniMapCamera::Tick(float DeltaTime)
 		FVector TargetLocation = TargetActor->GetActorLocation();
 		FVector DesiredLocation = TargetLocation + Offset;
 		FVector NewLocation = FMath::VInterpTo(GetActorLocation(), DesiredLocation, DeltaTime, FollowSpeed);
-
 		SetActorLocation(NewLocation);
 
-		// Always look straight down
-		// Match player Yaw rotation, but fix Pitch to -90
+		// Camera look straight down
 		FRotator PlayerRotation = TargetActor->GetActorRotation();
+		// Camera match player rotation
 		FRotator NewRotation = FRotator(-90.f, PlayerRotation.Yaw, 0.f);
 		SetActorRotation(NewRotation);
 	}

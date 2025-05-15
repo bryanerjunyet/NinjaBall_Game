@@ -7,7 +7,9 @@
 #include "Kismet/GameplayStatics.h"
 
 
-// Sets default values
+/**
+ * A goal constructor.
+ */
 AGoal::AGoal()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
@@ -19,6 +21,15 @@ AGoal::AGoal()
 	Collider->SetupAttachment(GoalMesh);
 }
 
+/**
+ * Detect for goal by actors.
+ * @param HitComp Hit comp.
+ * @param OtherActor Otherr actor involved.
+ * @param OtherComp Other comp.
+ * @param BodyIndex Body index.
+ * @param bSweep Sweep.
+ * @param Hit Hit.
+ */
 void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
                            int32 BodyIndex, bool bSweep, const FHitResult& Hit)
 {
@@ -54,33 +65,30 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
 			}
 		}
 	}
-
 }
 
-// Called when the game starts or when spawned
+/**
+ * Called when the game starts or when spawned
+ */
 void AGoal::BeginPlay()
 {
 	Super::BeginPlay();
 	Collider->OnComponentBeginOverlap.AddDynamic(this, &AGoal::OnBeginOverlap);
 
-	// Horizontal 4x2 arrangement (4 positions across, 2 heights)
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 200)); // Left High
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 200)); // Left-Center High
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 200)); // Right-Center High
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 200)); // Right High
-
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 100)); // Left Low
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 100)); // Left-Center Low
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 100)); // Right-Center Low
-	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 100)); // Right Low
-	
-	// for (const FVector& Offset : GoalKickOffsets)
-	// {
-	// 	DrawDebugSphere(GetWorld(), Offset, 15.f, 12, FColor::Red, false, 100, 0, 2.f);
-	// }
+	// Setup horizontal 4x2 arrangement of goal offsets
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 200)); // Top left corner
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 200)); // Top left center
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 200)); // Top right center
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 200)); // Top right corner
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -300, 100)); // Bottom left corner 
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0, -100, 100)); // Bottom left center
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  100, 100)); // Bottom right center
+	GoalKickOffsets.Add(GoalMesh->GetComponentLocation() + FVector(0,  300, 100)); // Bottom right corner
 }
 
-// Called every frame
+/**
+ * Called every frame
+ */
 void AGoal::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);

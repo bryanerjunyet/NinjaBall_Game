@@ -6,6 +6,9 @@
 #include "GameFramework/Actor.h"
 #include "MiniMapCamera.generated.h"
 
+/**
+ * This class represents the mini map camera that captures and display a bird-eye view of football field situation.
+ */
 UCLASS()
 class SPOTSGAME_API AMiniMapCamera : public AActor
 {
@@ -23,20 +26,20 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// The camera component
+	// Camera component
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	class USceneCaptureComponent2D* SceneCapture;
+		USceneCaptureComponent2D* SceneCapture;
 
-	// Who the camera will follow (our player)
+	// Follow player
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	AActor* TargetActor;
+		AActor* TargetActor;
 
-	// How high above the player (Z offset)
+	// Height of mini map camera
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FVector Offset = FVector(0.f, 0.f, 1000.f);
+		FVector Offset = FVector(0, 0, 1000);
 
-	// Smooth following speed
+	// Follow speed with player
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float FollowSpeed = 5.f;
+		float FollowSpeed = 5;
 
 };

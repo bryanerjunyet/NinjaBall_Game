@@ -4,17 +4,21 @@
 #include "InGameUI.h"
 #include "SpotsGameCharacter.h"
 
+/**
+ * This function implements the updating of all UIs in the game dynamically.
+ */
 void UInGameUI::UpdateValues()
 {
 	if (Player)
 	{
+		// Player stamina state UI
 		StaminaBar->SetPercent(Player->CurrentStamina / Player->MaxStamina);
 		EXPBar->SetPercent((float)Player->CurrentEXP / Player->EXPToLevel);
 		CurrentStaminaText->SetText(FText::FromString(FString::FromInt(Player->CurrentStamina)));
 		MaxStaminaText->SetText(FText::FromString(FString::FromInt(Player->MaxStamina)));
 		KickCooldownBar->SetPercent(Player->CurrentKickTimer/Player->KickCooldown);
 
-		// Banana kick charge
+		// Banana Ninja's kick charge UI
 		if (BananaKickChargeBar && BananaKickChargeText)
 		{
 			float ChargeRatio = Player->CurrentKickCharge / Player->MaxKickCharge;
@@ -22,17 +26,18 @@ void UInGameUI::UpdateValues()
 			BananaKickChargeText->SetText(FText::FromString(FString::Printf(TEXT("%.0f%%"), ChargeRatio * 100)));
 		}
 	}
-
+	
+	// Game state UI
 	if (GameState)
 	{
 		PlayerScoreText->SetText(FText::AsNumber(GameState->PlayerScore));
 		EnemyScoreText->SetText(FText::AsNumber(GameState->EnemyScore));
 	}
 
+	// Ninja skin choice UI
 	if (Player && NinjaSlider)
 	{
 		float SliderValue = 0.0f;
-
 		switch (Player->CurrentNinjaType)
 		{
 		case ENinjaType::Fire:
@@ -52,6 +57,7 @@ void UInGameUI::UpdateValues()
 		NinjaSlider->SetValue(SliderValue);
 	}
 
+	// Ninja skill choice UI
 	if 	(Player || KickRadialSlider || KickTypeIcon)
 	{
 		switch (Player->CurrentNinjaType)
@@ -80,6 +86,9 @@ void UInGameUI::UpdateValues()
 
 }
 
+/**
+ * Native construct UI.
+ */
 void UInGameUI::NativeConstruct()
 {
 	Super::NativeConstruct();

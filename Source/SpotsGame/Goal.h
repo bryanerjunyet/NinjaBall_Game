@@ -8,7 +8,9 @@
 #include "Components/BoxComponent.h"
 #include "Goal.generated.h"
 
-
+/**
+ * This class represents a goal in the football field for characters to score goal.
+ */
 UCLASS()
 class SPOTSGAME_API AGoal : public AActor
 {
@@ -17,7 +19,8 @@ class SPOTSGAME_API AGoal : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AGoal();
-	
+
+	//////////////////////Basic Goal Settings//////////////////////
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* GoalMesh;
 	UPROPERTY(EditAnywhere)
@@ -26,15 +29,15 @@ public:
 		TSubclassOf<ABall> BallClass;
 	UPROPERTY(EditAnywhere)
 		FVector BallSpawn;
-
-	UPROPERTY(EditAnywhere)
-		TArray<FVector> GoalKickOffsets;
-
-	UPROPERTY(EditAnywhere)
-		USoundBase* GoalSound;
-	
 	UFUNCTION()
 		void OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bSweep, const FHitResult& Hit);
+	
+	//////////////////////Advanced Goal Settings//////////////////////
+	// Goal target offsets for goal kick
+	UPROPERTY(EditAnywhere)
+		TArray<FVector> GoalKickOffsets; 
+	UPROPERTY(EditAnywhere)
+		USoundBase* GoalSound;
 
 protected:
 	// Called when the game starts or when spawned

@@ -7,7 +7,7 @@
 #include "GoalTarget.generated.h"
 
 /**
- * 
+ * This class represents the UI of goal target offsets when hovering during goal kick.
  */
 UCLASS()
 class SPOTSGAME_API UGoalTarget : public UUserWidget

@@ -26,7 +26,7 @@ public:
     void GenerateNewRandomLocation();
 	
     UFUNCTION()
-    void OnSensesUpdated(const TArray<AActor*>& UpdatedActors);
+		void OnSensesUpdated(const TArray<AActor*>& UpdatedActors);
 	
 	UPROPERTY(EditAnywhere)
 		float SightRadius = 1200;

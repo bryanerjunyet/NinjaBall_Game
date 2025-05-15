@@ -8,6 +8,9 @@
 #include "PaperSprite.h"
 #include "Ball.generated.h"
 
+/**
+ * This class represents the football that player plays in the field.
+ */
 UCLASS()
 class SPOTSGAME_API ABall : public AActor
 {
@@ -17,52 +20,44 @@ public:
 	// Sets default values for this actor's properties
 	ABall();
 
+	//////////////////////Ball UI Settings//////////////////////
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UPaperSpriteComponent* BallMarker;
-	
+		UPaperSpriteComponent* BallMarker;
+
+	//////////////////////Ball Material Customisation//////////////////////
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* BallMesh;
+	UPROPERTY()
+		UMaterialInterface* OriginalBallMaterial;
+	UPROPERTY(EditAnywhere)
+		UMaterialInterface* FireBallMaterial;
+	UPROPERTY()
+		FVector OriginalBallScale;
+	UFUNCTION()
+		void ResetBallMaterial();
 
+	//////////////////////Ball State Management//////////////////////
 	UPROPERTY()
 		AActor* LastTouch;
 	UFUNCTION()
 		void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
+
+	//////////////////////Ball Action (Fire Ball)//////////////////////
 	UPROPERTY(EditAnywhere)
-		UMaterialInterface* FireBallMaterial;
-
-	UPROPERTY()
-		UMaterialInterface* OriginalBallMaterial;
-
+		float FireBallExplosionForce = 500; 
+	UPROPERTY(EditAnywhere)
+		float FireBallSizeMultiplier = 2; 
 	UPROPERTY()
 		FTimerHandle FireBallTimerHandle;
-
-	UFUNCTION()
-		void ResetBallMaterial();
-
-	UPROPERTY(EditAnywhere)
-		float FireKickExplosionForce = 1000.f;
-
-	UPROPERTY(EditAnywhere)
-		float FireKickUpwardForce = 500.f;
-
 	UPROPERTY()
 		bool bIsFireBall = false;
-
 	UFUNCTION()
-		void SetFireBallState(bool bEnabled, float Duration = 2.0f);
-
+		void SetFireBall(bool bEnabled, float Duration = 2);
 	UFUNCTION()
-		void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+		void OnBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
-	UPROPERTY(EditAnywhere)
-		float FireBallPassThroughForce = 500.f; 
 
-	UPROPERTY(EditAnywhere)
-		float FireBallSizeMultiplier = 2.f; 
-
-	UPROPERTY()
-		FVector OriginalBallScale;
 
 protected:
 	// Called when the game starts or when spawned
