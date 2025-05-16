@@ -7,8 +7,9 @@
 agility and elemental mastery of Ninja warriors. Players take control of their selection of Ninja characters 
 — each with unique Ninja kick skills and compete in competitive matches with Ninja enemies. ***NinjaBall*** blends 
 physics-based gameplay with Ninja special abilities with controlling the ball and precise goal-targeting mechanics.
+
 ![img.png](img.png)
-***Designed with:** Canva Pro*
+***Designed with:** Canva Professional Account*
 
 ## 🎮 Game Overview 🎮
 
@@ -36,26 +37,54 @@ and score stylish goals with goal kick using QTE system (Quick Time Event).
 
 - **🎯️ Any Ninja – Goal Kick 🎯️**
     - A tactical moment in the game where the player takes a decisive shot on the goal with Quick Time Event (QTE) mechanic. 
-    - When the character approaches a predefined goal zone, the game pauses brief~~~~ly with a slow-mo moment that prompts 
+    - When the character approaches a predefined goal zone, the game pauses briefly with a slow-mo moment that prompts 
     the player to aim a particular goal target.
 
 ## ⚙️ Physics Mechanics ⚙️
 
-***NinjaBall***'s physics mechanics *(shown in core mechanics)* underpin the core gameplay of the **football interactions** that react differently with 
+***NinjaBall***'s physics mechanics *(demonstrate in core mechanics)* underpin the core gameplay of the **football interactions** that react differently with 
 different Ninja’s signature kick with physics concepts like torque, spin, impulse, explosion, dashes and many more.
+1. Goal Kick physics
+2. Fire Kick physics
+3. Banana Kick physics
+4. Dash Kick physics
 
 ## ✨ UI Mechanics ✨
 
 ***NinjaBall***'s UI is designed to provide engaging gaming experience during this dynamic, fast-paced gameplay.
 
-- **Mini map** - Shows a bird’s eye view of the field to track Ninja enemies and ball position.
-- **Ninja Skin Indicator** - Allows players to select different Ninja avatars.
-- **Radial Kick Charge UI** - Visual indicator for accumulating charges to activate the corresponding Ninja skill.
-- **Booster Kick UI** - Visual indicator for boost feedback for Banana Kick.
-- **Goal Target UI** - Allows precision goal shot selection via hovering target UI markers on the goal.
+- **Ninja Skin Indicator 🥷** - Allows players to select different Ninja avatars.
+- **Radial Kick Charge UI ⭕** - Visual indicator for accumulating charges to activate the corresponding Ninja skill.
+- **Booster Kick UI 💥** - Visual indicator for boost feedback for Banana Kick.
+- **Goal Target UI 🎯** - Allows precision goal shot selection via hovering target UI markers on the goal.
+- **Mini map 🗺️** - Shows a bird’s eye view of the field to track Ninja enemies and ball position.
 
 ![img_1.png](img_1.png)
 
 ## 🤖 AI Elements 🤖
 ***NinjaBall*** is designed with a grand sophisticated football field with mirror walls, trapdoors and gravity wells,
 with spacious navigation mesh and jump points covered at most possible areas for AI Ninja enemies.
+
+## 🕹️ Game Controls 🕹️
+***NinjaBall*** has a comprehensive game controls for player as shown below.
+
+| Action                    | Description                       | Key/Input             |
+|---------------------------|-----------------------------------|-----------------------|
+| Move Forward              | Move Ninja forward                | W                     |
+| Move Backward             | Move Ninja backward               | S                     |
+| Move Left                 | Move Ninja leftward               | A                     |
+| Move Right                | Move Ninja rightward              | D                     |
+| Look Around               | Look using mouse                  | Mouse Cursor Movement |
+| Use / Interact            | Interact with environment objects | Right Mouse Button    |
+| Jump                      | Jump upwards                      | Backspace             |
+| Sprint                    | Run forward                       | Left Shift            |
+| Kick                      | Basic forward kick                | Left Mouse Button     |
+| Goal Kick                 | Start QTE targeting for goal      | Caps Lock             |
+| Switch Fire Ninja         | Switch to Fire Ninja              | 1                     |
+| Switch Banana Ninja       | Switch to Banana Ninja            | 2                     |
+| Switch Wind Ninja         | Switch to Wind Ninja              | 3                     |
+| Fire Kick                 | Perform powerful explosive kick   | Q / E                 |
+| Banana Kick (Left Curve)  | Start left curved banana kick     | Q (hold & release)    |
+| Banana Kick (Right Curve) | Start right curved banana kick    | E (hold & release)    |
+| Dash Kick                 | Dash forward with or without ball | Q / E                 |
+| Pause Game                | Pause and open pause menu         | P                     |

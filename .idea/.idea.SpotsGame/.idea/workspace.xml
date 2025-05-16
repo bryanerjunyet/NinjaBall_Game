@@ -14,27 +14,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/img.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/img_1.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Characters/Mannequins/Meshes/SK_Mannequin.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Characters/Mannequins/Meshes/SK_Mannequin.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Ball.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Ball.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Ball.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Ball.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/EnemyBTController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/EnemyBTController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/EnemyBTController.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/EnemyBTController.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Goal.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Goal.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Goal.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Goal.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/InGameUI.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/MiniMapCamera.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -224,7 +205,8 @@
       <workItem from="1746983580863" duration="6282000" />
       <workItem from="1747122042583" duration="23160000" />
       <workItem from="1747242578671" duration="9712000" />
-      <workItem from="1747268962505" duration="27431000" />
+      <workItem from="1747268962505" duration="27759000" />
+      <workItem from="1747359147937" duration="1219000" />
     </task>
     <servers />
   </component>
