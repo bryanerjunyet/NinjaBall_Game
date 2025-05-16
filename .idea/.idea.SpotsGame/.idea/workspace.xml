@@ -13,7 +13,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="" />
+    <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/img.png" beforeDir="false" afterPath="$PROJECT_DIR$/NinjaBall_MainMenu.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/img_1.png" beforeDir="false" afterPath="$PROJECT_DIR$/NinjaBall_InGameUI.png" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -203,7 +208,7 @@
       <workItem from="1747122042583" duration="23160000" />
       <workItem from="1747242578671" duration="9712000" />
       <workItem from="1747268962505" duration="27759000" />
-      <workItem from="1747359147937" duration="1621000" />
+      <workItem from="1747359147937" duration="2512000" />
     </task>
     <servers />
   </component>

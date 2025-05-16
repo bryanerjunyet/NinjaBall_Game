@@ -8,7 +8,7 @@ agility and elemental mastery of Ninja warriors. Players take control of their s
 — each with unique Ninja kick skills and compete in competitive matches with Ninja enemies. ***NinjaBall*** blends 
 physics-based gameplay with Ninja special abilities with controlling the ball and precise goal-targeting mechanics.
 
-![img.png](img.png)
+![NinjaBall_MainMenu.png](NinjaBall_MainMenu.png)
 ***Designed with:** Canva Professional Account*
 
 ## 🎮 Game Overview 🎮
@@ -59,7 +59,7 @@ different Ninja’s signature kick with physics concepts like torque, spin, impu
 - **Goal Target UI 🎯** - Allows precision goal shot selection via hovering target UI markers on the goal.
 - **Mini map 🗺️** - Shows a bird’s eye view of the field to track Ninja enemies and ball position.
 
-![img_1.png](img_1.png)
+![NinjaBall_InGameUI.png](NinjaBall_InGameUI.png)
 
 ## 🤖 AI Elements 🤖
 ***NinjaBall*** is designed with a grand sophisticated football field with mirror walls, trapdoors and gravity wells,
