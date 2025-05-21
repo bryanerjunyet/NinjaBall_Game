@@ -13,6 +13,7 @@
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
 #include "PauseMenu.h"
+#include "NiagaraFunctionLibrary.h"
 #include "SpotsGameCharacter.generated.h"
 
 /**
@@ -173,6 +174,8 @@ public:
 		bool bPlayerKicks = false;
 	UFUNCTION()
 		void Kick();
+	UPROPERTY(EditAnywhere)
+		UNiagaraSystem* KickEffectClass;
 
 	// Sprint action
 	UPROPERTY(EditAnywhere)

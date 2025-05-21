@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "Ball.h"
 #include "Components/BoxComponent.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Goal.generated.h"
 
 /**
@@ -38,6 +39,8 @@ public:
 		TArray<FVector> GoalKickOffsets; 
 	UPROPERTY(EditAnywhere)
 		USoundBase* GoalSound;
+	UPROPERTY(EditAnywhere)
+		UNiagaraSystem* GoalParticleClass;
 
 protected:
 	// Called when the game starts or when spawned

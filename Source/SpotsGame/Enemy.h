@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Ball.h"
+#include "IcePack.h"
 #include "Components/BoxComponent.h"
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
@@ -36,6 +37,8 @@ public:
 		ASpotsGameCharacter* Player;
 	UPROPERTY()
 		ABall* Ball;
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<AIcePack> IcePackClass;
 
 	
 	//////////////////////Actions on Enemy//////////////////////

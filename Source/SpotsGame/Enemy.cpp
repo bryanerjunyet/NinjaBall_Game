@@ -14,7 +14,7 @@
 ///////////////////////////////////////////IN-BUILT FUNCTIONS///////////////////////////////////////////
 
 /**
- * An Ninja enemy constructor.
+ * A Ninja enemy constructor.
  */
 AEnemy::AEnemy()
 {
@@ -104,6 +104,11 @@ void AEnemy::StopRagdoll()
 	{
 		if (!UKismetMathLibrary::IsPointInBox(GetMesh()->GetComponentLocation(), SpawnerBounds->GetComponentLocation(), SpawnerBounds->GetScaledBoxExtent()))
 		{
+			if(IcePackClass)
+			{
+				FVector SpawnLocation = GetActorLocation() + FVector(0,0,50);
+				GetWorld()->SpawnActor(IcePackClass, &SpawnLocation);
+			}
 			Destroy();
 			return;
 		}
@@ -174,6 +179,12 @@ void AEnemy::RecoverFromExplosion()
 void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
+
+	if(IcePackClass)
+	{
+		FVector SpawnLocation = GetActorLocation() + FVector(0,0,50);
+		GetWorld()->SpawnActor(IcePackClass, &SpawnLocation);
+	}
 	
 	if (Player)
 	{

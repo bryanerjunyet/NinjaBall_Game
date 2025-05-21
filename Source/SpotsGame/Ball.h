@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DynamicSpotlight.h"
 #include "GameFramework/Actor.h"
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
@@ -23,6 +24,10 @@ public:
 	//////////////////////Ball UI Settings//////////////////////
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 		UPaperSpriteComponent* BallMarker;
+	UPROPERTY(EditAnywhere)
+		TSubclassOf<ADynamicSpotlight> DynamicSpotlightClass;
+	UPROPERTY()
+		ADynamicSpotlight* Spotlight;
 
 	//////////////////////Ball Material Customisation//////////////////////
 	UPROPERTY(EditAnywhere)

@@ -49,6 +49,13 @@ void ABall::BeginPlay()
 	{
 		Cast<AEnemy>(Enemies[i])->Ball = this;
 	}
+
+	if(DynamicSpotlightClass)
+	{
+		FVector SpawnLocation = GetActorLocation();
+		Spotlight = Cast<ADynamicSpotlight>(GetWorld()->SpawnActor(DynamicSpotlightClass, &SpawnLocation));
+		Spotlight->TargetActor = this;
+	}
 }
 
 /**

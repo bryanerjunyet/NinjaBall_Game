@@ -14,6 +14,7 @@
 #include "Enemy.h"
 #include "Interactable.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
 #include "EngineUtils.h"
 
 
@@ -500,6 +501,12 @@ void ASpotsGameCharacter::Kick()
 {
 	if (CurrentKickTimer >= KickCooldown)
 	{
+		if(KickEffectClass)
+		{
+			UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), KickEffectClass, GetActorLocation(), GetActorRotation());
+			SpawnedEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
+		}
+		
 		CurrentKickTimer = 0;
 		FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
 		TArray<FHitResult> Hits;

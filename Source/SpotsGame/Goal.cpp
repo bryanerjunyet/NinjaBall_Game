@@ -4,6 +4,7 @@
 #include "Goal.h"
 #include "SpotsGameState.h"
 #include "SpotsGameCharacter.h"
+#include "NiagaraComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 
@@ -53,6 +54,18 @@ void AGoal::OnBeginOverlap(UPrimitiveComponent* HitComp, AActor* OtherActor, UPr
 					{
 						GameState->Score(false,1);
 					}
+				}
+				if(GoalParticleClass)
+				{
+					UNiagaraComponent* SpawnedEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), GoalParticleClass, Ball->BallMesh->GetComponentLocation());
+					SpawnedEffect->SetColorParameter(FName("User.SpawnColour"), FLinearColor::MakeRandomColor());
+				}
+				Ball->Spotlight->Destroy();
+				TArray<AActor*> Lights;
+				UGameplayStatics::GetAllActorsOfClass(GetWorld(), ADynamicSpotlight::StaticClass(), Lights);
+				for (AActor* Light : Lights)
+				{
+					Cast<ADynamicSpotlight>(Light)->TargetActor = nullptr;
 				}
 				Ball->Destroy();
 
