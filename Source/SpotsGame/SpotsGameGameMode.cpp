@@ -39,6 +39,11 @@ void ASpotsGameGameMode::Save(USpotsGameSaveGame* SaveGame)
 		SaveGame->PlayerKickPower = PlayerCharacter->KickPower;
 		SaveGame->PlayerCurrentEXP = PlayerCharacter->CurrentEXP;
 		SaveGame->PlayerEXPToLevel = PlayerCharacter->EXPToLevel;
+		SaveGame->PlayerNinjaType = PlayerCharacter->CurrentNinjaType;
+		SaveGame->PlayerNinjaFireKickUsage = PlayerCharacter->FireKickUsage;
+		SaveGame->PlayerNinjaDashKickUsage = PlayerCharacter->DashKickUsage;
+		SaveGame->PlayerNinjaBananaKickUsage = PlayerCharacter->BananaKickUsage;
+
 		TArray<AActor*> Enemies;
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
 		for (int i = 0; i < Enemies.Num(); i++)
@@ -64,6 +69,10 @@ void ASpotsGameGameMode::Load(USpotsGameSaveGame* LoadedGame)
 		PlayerCharacter->MaxStamina = LoadedGame->PlayerMaxStamina;
 		PlayerCharacter->CurrentEXP = LoadedGame->PlayerCurrentEXP;
 		PlayerCharacter->EXPToLevel = LoadedGame->PlayerEXPToLevel;
+		PlayerCharacter->CurrentNinjaType = LoadedGame->PlayerNinjaType;
+		PlayerCharacter->FireKickUsage = LoadedGame->PlayerNinjaFireKickUsage;
+		PlayerCharacter->DashKickUsage = LoadedGame->PlayerNinjaDashKickUsage;
+		PlayerCharacter->BananaKickUsage = LoadedGame->PlayerNinjaBananaKickUsage;
 		PlayerCharacter->InGameUI->UpdateValues();
 		for (int i = 0; i < LoadedGame->EnemyLocations.Num(); i++)
 		{

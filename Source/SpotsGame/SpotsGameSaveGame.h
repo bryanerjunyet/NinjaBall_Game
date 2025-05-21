@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "SpotsGameCharacter.h"
 #include "GameFramework/SaveGame.h"
 #include "SpotsGameSaveGame.generated.h"
 
@@ -34,6 +35,14 @@ public:
 	float PlayerEXPToLevel;
 	UPROPERTY()
 	float PlayerKickPower;
+	UPROPERTY()
+	ENinjaType PlayerNinjaType;
+	UPROPERTY()
+	float PlayerNinjaFireKickUsage;
+	UPROPERTY()
+	float PlayerNinjaDashKickUsage;
+	UPROPERTY()
+	float PlayerNinjaBananaKickUsage;
 
 	UPROPERTY()
 	TArray<FVector> EnemyLocations;
