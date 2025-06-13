@@ -31,6 +31,10 @@ AEnemy::AEnemy()
 	EnemyMarker->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
 	EnemyMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EnemyMarker->SetCastShadow(false);
+
+	FreezingAudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("FreezingAudioComponent"));
+	FreezingAudioComponent->SetupAttachment(RootComponent);
+	FreezingAudioComponent->bAutoActivate = false;
 }
 
 
@@ -52,6 +56,31 @@ void AEnemy::BeginPlay()
 		// Spawns enemy in the field
 		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
 	}
+
+	// Create dynamic material instance
+	if (GetMesh()->GetMaterial(0))
+	{
+		EnemyMaterialInstance1 = GetMesh()->CreateAndSetMaterialInstanceDynamic(0);
+		// Initialize all parameters to 0
+		EnemyMaterialInstance1->SetScalarParameterValue("Amount", 0.0f);
+		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", 0.0f);
+		EnemyMaterialInstance1->SetScalarParameterValue("Frozen Intensity", 0.0f);
+	}
+
+	if (GetMesh()->GetMaterial(1))
+	{
+		EnemyMaterialInstance2 = GetMesh()->CreateAndSetMaterialInstanceDynamic(1);
+		// Initialize all parameters to 0
+		EnemyMaterialInstance2->SetScalarParameterValue("Amount", 0.0f);
+		EnemyMaterialInstance2->SetScalarParameterValue("Noise Intensity", 0.0f);
+		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", 0.0f);
+	}
+
+	if (FreezingSound)
+	{
+		FreezingAudioComponent->SetSound(FreezingSound);
+	}
+	
 }
 
 /**
@@ -60,6 +89,10 @@ void AEnemy::BeginPlay()
 void AEnemy::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (bIsFreezing)
+	{
+		UpdateFreezeEffect(DeltaTime);
+	}
 
 }
 
@@ -100,14 +133,27 @@ void AEnemy::Ragdoll()
  */
 void AEnemy::StopRagdoll()
 {
+	if (bIsFrozen || bIsFreezing) return; // Don't stop ragdoll if frozen
+
 	if (SpawnerBounds)
 	{
 		if (!UKismetMathLibrary::IsPointInBox(GetMesh()->GetComponentLocation(), SpawnerBounds->GetComponentLocation(), SpawnerBounds->GetScaledBoxExtent()))
 		{
-			if(IcePackClass)
+			TArray<AActor*> FoundPlayers;
+			UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASpotsGameCharacter::StaticClass(), FoundPlayers);
+            
+			// Only spawn ice pack if we found a Wind Ninja player
+			for (AActor* Actor : FoundPlayers)
 			{
-				FVector SpawnLocation = GetActorLocation() + FVector(0,0,50);
-				GetWorld()->SpawnActor(IcePackClass, &SpawnLocation);
+				ASpotsGameCharacter* PlayerChar = Cast<ASpotsGameCharacter>(Actor);
+				if (PlayerChar && PlayerChar->GetCurrentNinjaType() == ENinjaType::Wind)
+				{
+					if(IcePackClass)
+					{
+						FVector SpawnLocation = GetActorLocation() + FVector(0,0,50);
+						GetWorld()->SpawnActor(IcePackClass, &SpawnLocation);
+					}
+				}
 			}
 			Destroy();
 			return;
@@ -119,7 +165,6 @@ void AEnemy::StopRagdoll()
 	GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetIncludingScale);
 	GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-88), FRotator(0,-90,0));
 	GetCapsuleComponent()->SetCollisionProfileName("Pawn");
-	//Increase this is enemy sticking in the ground on un-ragdoll
 	AddActorLocalOffset(FVector(0,0,50));
 
 	if (Cast<AEnemyBTController>(GetController()))
@@ -165,6 +210,8 @@ void AEnemy::ExplodeAway(FVector ExplosionOrigin, float ExplosionForce)
  */
 void AEnemy::RecoverFromExplosion()
 {
+	if (bIsFrozen || bIsFreezing) return; // Don't recover if frozen
+
 	// Re-enable AI
 	if (auto AIController = Cast<AEnemyBTController>(GetController()))
 	{
@@ -191,4 +238,88 @@ void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Player->AddEXP(EXPAmount);
 	}
 }
+
+void AEnemy::UpdateFreezeEffect(float DeltaTime)
+{
+	if (bIsFrozen) return;
+    
+	CurrentFreezeProgress = FMath::Clamp(CurrentFreezeProgress + (DeltaTime / FreezeDuration), 0.0f, 1.0f);
+    
+	if (EnemyMaterialInstance1 && EnemyMaterialInstance2)
+	{
+		// Gradually increase all parameters
+		float CurrentAmount = FMath::Lerp(0.0f, TargetAmount, CurrentFreezeProgress);
+		EnemyMaterialInstance1->SetScalarParameterValue("Amount", CurrentAmount);
+		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
+		EnemyMaterialInstance1->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
+
+		EnemyMaterialInstance2->SetScalarParameterValue("Amount", CurrentAmount);
+		EnemyMaterialInstance2->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
+		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
+	}
+
+	// Start/continue freezing sound
+	if (CurrentFreezeProgress > 0.0f && !bIsFrozen)
+	{
+		if (FreezingAudioComponent && !FreezingAudioComponent->IsPlaying())
+		{
+			FreezingAudioComponent->Play();
+		}
+        
+		// Optionally adjust volume/pitch based on freeze progress
+		FreezingAudioComponent->SetVolumeMultiplier(FMath::Lerp(0.5f, 1.0f, CurrentFreezeProgress));
+		FreezingAudioComponent->SetPitchMultiplier(FMath::Lerp(0.8f, 1.2f, CurrentFreezeProgress));
+	}
+
+	// When fully frozen
+	if (CurrentFreezeProgress >= 1.0f)
+	{
+		bIsFrozen = true;
+
+		// Stop freezing sound
+		if (FreezingAudioComponent && FreezingAudioComponent->IsPlaying())
+		{
+			FreezingAudioComponent->Stop();
+		}
+
+
+	}
+}
+
+// Modified Freeze function
+void AEnemy::Freeze()
+{
+	if (bIsFrozen) return;
+
+	// Permanently stop the enemy
+	if (auto AIController = Cast<AEnemyBTController>(GetController()))
+	{
+		AIController->BrainComponent->StopLogic("Frozen Forever!");
+	}
+	GetCharacterMovement()->DisableMovement();
+	GetMesh()->SetSimulatePhysics(false);
+
+	bIsFreezing = true;
+	// Start the freezing process
+	CurrentFreezeProgress = 0.0f;
+    
+	// Immediately set noise and frozen intensity
+	if (EnemyMaterialInstance1 && EnemyMaterialInstance2)
+	{
+		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
+		EnemyMaterialInstance1->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
+
+		EnemyMaterialInstance2->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
+		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
+	}
+
+	// Start freezing sound if not already playing
+	if (FreezingAudioComponent && FreezingSound && !FreezingAudioComponent->IsPlaying())
+	{
+		FreezingAudioComponent->Play();
+	}
+	
+
+}
+
 

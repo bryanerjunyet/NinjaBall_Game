@@ -3,6 +3,7 @@
 
 #include "IcePack.h"
 
+#include "Enemy.h"
 #include "SpotsGameCharacter.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -24,8 +25,11 @@ AIcePack::AIcePack()
 void AIcePack::OnMeshOverlap(UPrimitiveComponent* OverlapComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int BodyIndex, bool bSweep, const FHitResult& Hit)
 {
-	if(Cast<ASpotsGameCharacter>(OtherActor))
+	ASpotsGameCharacter* PlayerChar = Cast<ASpotsGameCharacter>(OtherActor);
+	if (PlayerChar && PlayerChar->GetCurrentNinjaType() == ENinjaType::Wind)
 	{
+		FreezeNearbyEnemies();
+
 		TArray<AActor*> IceActors;
 		UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName("Ice"), IceActors);
 		for (AActor* Actor : IceActors)
@@ -49,8 +53,7 @@ void AIcePack::OnMeshOverlap(UPrimitiveComponent* OverlapComp, AActor* OtherActo
 					}
 					if (DynMat)
 					{
-						DynMat->SetScalarParameterValue
-						(FName("Frost"), 1.0f);
+						DynMat->SetScalarParameterValue(FName("Frost"), 1.0f);
 		 			}
 				 }
 			}
@@ -59,28 +62,57 @@ void AIcePack::OnMeshOverlap(UPrimitiveComponent* OverlapComp, AActor* OtherActo
 	}
 }
 
+void AIcePack::FreezeNearbyEnemies()
+{
+	TArray<AActor*> Enemies;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemy::StaticClass(), Enemies);
+    
+	for (AActor* Actor : Enemies)
+	{
+		if (FVector::Dist(Actor->GetActorLocation(), GetActorLocation()) <= 500)
+		{
+			AEnemy* Enemy = Cast<AEnemy>(Actor);
+			if (Enemy)
+			{
+				Enemy->Freeze();
+			}
+		}
+	}
+}
+
 // Called when the game starts or when spawned
 void AIcePack::BeginPlay()
 {
 	Super::BeginPlay();
 
-	Mesh->SetCollisionProfileName("OverlapAll");
-	CurrentLifeTime = MaxLifeTime;
-	TargetOffset += GetActorLocation();
-	InitialPosition = GetActorLocation();
-	PointLight->SetIntensity(StartingIntensity);
-	Mesh->OnComponentBeginOverlap.AddDynamic(this, &AIcePack::OnMeshOverlap);
-
-	if(IceMaterialClass)
+	TArray<AActor*> FoundPlayers;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASpotsGameCharacter::StaticClass(), FoundPlayers);
+            
+	// Only spawn ice pack if we found a Wind Ninja player
+	for (AActor* Actor : FoundPlayers)
 	{
-		IceMaterialInstance = UMaterialInstanceDynamic::Create(IceMaterialClass, this);
-		Mesh->SetMaterial(0, IceMaterialInstance);
-		FLinearColor PickupColour;
-		TArray<FMaterialParameterInfo> MaterialParameters;
-		TArray<FGuid> ParameterIDs;
-		IceMaterialInstance->GetAllVectorParameterInfo(MaterialParameters,ParameterIDs);
-		IceMaterialInstance->GetVectorParameterValue(MaterialParameters[0], PickupColour);
-		PointLight->SetLightColor(PickupColour);
+		ASpotsGameCharacter* PlayerChar = Cast<ASpotsGameCharacter>(Actor);
+		if (PlayerChar && PlayerChar->GetCurrentNinjaType() == ENinjaType::Wind)
+		{
+			Mesh->SetCollisionProfileName("OverlapAll");
+			CurrentLifeTime = MaxLifeTime;
+			TargetOffset += GetActorLocation();
+			InitialPosition = GetActorLocation();
+			PointLight->SetIntensity(StartingIntensity);
+			Mesh->OnComponentBeginOverlap.AddDynamic(this, &AIcePack::OnMeshOverlap);
+
+			if(IceMaterialClass)
+			{
+				IceMaterialInstance = UMaterialInstanceDynamic::Create(IceMaterialClass, this);
+				Mesh->SetMaterial(0, IceMaterialInstance);
+				FLinearColor PickupColour;
+				TArray<FMaterialParameterInfo> MaterialParameters;
+				TArray<FGuid> ParameterIDs;
+				IceMaterialInstance->GetAllVectorParameterInfo(MaterialParameters,ParameterIDs);
+				IceMaterialInstance->GetVectorParameterValue(MaterialParameters[0], PickupColour);
+				PointLight->SetLightColor(PickupColour);
+			}
+		}
 	}
 	
 }

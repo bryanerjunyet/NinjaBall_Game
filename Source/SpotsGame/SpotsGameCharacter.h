@@ -104,6 +104,8 @@ public:
 	// Current Ninja type player is on
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 		ENinjaType CurrentNinjaType = ENinjaType::Default;
+	ENinjaType GetCurrentNinjaType() { return CurrentNinjaType; }
+
 
 	// Different Ninja skin mesh to put on
 	UPROPERTY(EditAnywhere)

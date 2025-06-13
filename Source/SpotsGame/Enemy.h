@@ -10,6 +10,7 @@
 #include "PaperSpriteComponent.h"
 #include "PaperSprite.h"
 #include "SpotsGameCharacter.h"
+#include "Components/AudioComponent.h"
 #include "Enemy.generated.h"
 
 /**
@@ -70,6 +71,33 @@ public:
 		int EXPAmount = 20;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	UFUNCTION()
+	void Freeze();
+    
+	UPROPERTY(EditAnywhere)
+	float FreezeDuration = 5.0f; // Time to fully freeze (5 seconds)
+	UPROPERTY(EditAnywhere)
+	float TargetAmount = 10.0f; // Target Amount value for MF_Frozen
+	UPROPERTY(EditAnywhere)
+	float TargetNoiseIntensity = 1.0f; // Noise Intensity value
+	UPROPERTY(EditAnywhere)
+	float TargetFrozenIntensity = 10.0f; // Frozen Intensity value
+
+	UPROPERTY()
+	UMaterialInstanceDynamic* EnemyMaterialInstance1;
+	UPROPERTY()
+	UMaterialInstanceDynamic* EnemyMaterialInstance2;
+	float CurrentFreezeProgress = 0.0f; // 0-1 progress
+	bool bIsFrozen = false;
+	bool bIsFreezing = false;
+    
+	void UpdateFreezeEffect(float DeltaTime);
+
+	UPROPERTY(EditAnywhere, Category = "Sound")
+	USoundBase* FreezingSound; 
+
+	UPROPERTY()
+	UAudioComponent* FreezingAudioComponent;
 
 protected:
 	// Called when the game starts or when spawned

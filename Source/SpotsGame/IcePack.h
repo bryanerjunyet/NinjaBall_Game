@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "SpotsGameCharacter.h"
 #include "GameFramework/Actor.h"
 #include "Components/PointLightComponent.h"
 #include "IcePack.generated.h"
@@ -43,6 +44,9 @@ public:
 	UFUNCTION()
 		void OnMeshOverlap(UPrimitiveComponent* OverlapComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int BodyIndex, bool bSweep, const FHitResult& Hit);
 
+	UFUNCTION()
+		void FreezeNearbyEnemies();
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
