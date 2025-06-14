@@ -246,6 +246,41 @@ public:
 	UFUNCTION()
 	void FireKick();
 
+	// Fire Ninja Ultimate Action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* FireUltimateAction;
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* FireShowerEffect;
+	UPROPERTY(EditAnywhere)
+	float FireShowerRadius = 400.0f;
+	UPROPERTY(EditAnywhere)
+	float FireShowerDuration = 10.0f;
+	UPROPERTY(EditAnywhere)
+	float FireShowerPushForce = 1000.0f;
+	UPROPERTY(EditAnywhere)
+	FVector FireShowerScale = FVector(10.0f, 10.0f, 10.0f);
+	
+	TArray<UNiagaraComponent*> ActiveFireShowers;
+	FTimerHandle FireShowerTimerHandle;
+	FTimerHandle FireShowerEffectTimerHandle;
+
+	// Fire ultimate functions
+	UFUNCTION()
+	void StartFireShower();
+	UFUNCTION()
+	void EndFireShower();
+	UFUNCTION()
+	void UpdateFireShower();  // No parameters!
+
+	// Add this to your private members
+	FTimerDelegate FireShowerTimerDelegate;
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* FireShowerSound; 
+
+	UPROPERTY()
+	UAudioComponent* FireShowerAudioComponent;
+
 	
 	////// Lightning Ninja kick action //////
 	// Lightning kick action

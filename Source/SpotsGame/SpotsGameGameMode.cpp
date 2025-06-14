@@ -45,6 +45,7 @@ void ASpotsGameGameMode::Save(USpotsGameSaveGame* SaveGame)
 		SaveGame->PlayerNinjaFireKickUsage = PlayerCharacter->FireKickUsage;
 		SaveGame->PlayerNinjaDashKickUsage = PlayerCharacter->DashKickUsage;
 		SaveGame->PlayerNinjaLightningKickUsage = PlayerCharacter->LightningKickUsage;
+		SaveGame->PlayerNinjaUltiPowerUsage = PlayerCharacter->CurrentUltimateCharge;
         // Save ball state
         ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
         if (Ball)
@@ -133,6 +134,7 @@ void ASpotsGameGameMode::Load(USpotsGameSaveGame* LoadedGame)
 		PlayerCharacter->FireKickUsage = LoadedGame->PlayerNinjaFireKickUsage;
 		PlayerCharacter->DashKickUsage = LoadedGame->PlayerNinjaDashKickUsage;
 		PlayerCharacter->LightningKickUsage = LoadedGame->PlayerNinjaLightningKickUsage;
+		PlayerCharacter->CurrentUltimateCharge = LoadedGame->PlayerNinjaUltiPowerUsage;
 		PlayerCharacter->InGameUI->UpdateValues();
 		
 		ASpotsGameState* GamePlayState = GetGameState<ASpotsGameState>();
@@ -146,25 +148,6 @@ void ASpotsGameGameMode::Load(USpotsGameSaveGame* LoadedGame)
 				PlayerCharacter->InGameUI->UpdateValues();
 			}
 		}
-		
-		// for (int i = 0; i < LoadedGame->EnemyLocations.Num(); i++)
-		// {
-		// 	FActorSpawnParameters SpawnParameters;
-		// 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		// 	AEnemy* SpawnedEnemy = Cast<AEnemy>(GetWorld()->SpawnActor(EnemyClass, nullptr, nullptr, SpawnParameters));
-		// 	if (SpawnedEnemy)
-		// 	{
-		// 		SpawnedEnemy->SetActorLocationAndRotation(LoadedGame->EnemyLocations[i], LoadedGame->EnemyRotations[i]);
-		// 		if (LoadedGame->EnemyRagdollStates[i])
-		// 		{
-		// 			SpawnedEnemy->Ragdoll();
-		// 			SpawnedEnemy->GetCharacterMovement()->GravityScale = 0;
-		// 			SpawnedEnemy->GetMesh()->SetWorldLocation(LoadedGame->EnemyMeshLocations[i],false, nullptr, ETeleportType::TeleportPhysics);
-		// 			SpawnedEnemy->GetMesh()->SetAllPhysicsLinearVelocity(LoadedGame->EnemyMeshVelocities[i], true);
-		// 		}
-		// 	}
-		// }
-
 		        
         // Load ball state
         ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));

@@ -148,6 +148,9 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 
 		// Fire kicking
 		EnhancedInputComponent->BindAction(FireKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::FireKick);
+
+		EnhancedInputComponent->BindAction(FireUltimateAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartFireShower);
+		EnhancedInputComponent->BindAction(FireUltimateAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndFireShower);
 		
 		// Lightning kicking
 		EnhancedInputComponent->BindAction(LightningKickLeftAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartLightningKick, true);
@@ -347,6 +350,30 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 		LightningBeamAudioComponent->SetWorldLocation(ActiveLightningBeam->GetComponentLocation());
 
 		UpdateLightningBeam(DeltaTime);
+	}
+
+	// Add to the Tick function, with other updates
+	if (ActiveFireShowers.Num() > 0)
+	{
+		// Update fire ball positions to follow player in a circle
+		for (int i = 0; i < ActiveFireShowers.Num(); i++)
+		{
+			if (ActiveFireShowers[i])
+			{
+				float Angle = 2 * PI * i / ActiveFireShowers.Num();
+				FVector Offset(FMath::Cos(Angle) * FireShowerRadius, 
+							  FMath::Sin(Angle) * FireShowerRadius, 
+							  200.0f);
+            
+				FVector NewLocation = GetActorLocation() + Offset;
+				ActiveFireShowers[i]->SetWorldLocation(NewLocation);
+			}
+		}
+	}
+
+	if (FireShowerAudioComponent && FireShowerAudioComponent->IsPlaying())
+	{
+		FireShowerAudioComponent->SetWorldLocation(GetActorLocation());
 	}
 	
 	// Fire Ninja kick UI updates
@@ -945,6 +972,161 @@ void ASpotsGameCharacter::FireKick()
 	bPlayerKicks = false;
 
 }
+
+
+// Add new functions implementation
+void ASpotsGameCharacter::StartFireShower()
+{
+	// Only Fire Ninja with fully charged ultimate can use this
+	if (CurrentNinjaType != ENinjaType::Fire || 
+		CurrentUltimateCharge < UltimateChargeTime || 
+		ActiveFireShowers.Num() > 0)
+	{
+		return;
+	}
+
+	if (FireShowerSound)
+	{
+		FireShowerAudioComponent = UGameplayStatics::SpawnSoundAttached(
+			FireShowerSound,
+			GetRootComponent(),
+			NAME_None,
+			FVector::ZeroVector,
+			EAttachLocation::KeepRelativeOffset,
+			true
+		);
+        
+		// Optional: Fade in
+		if (FireShowerAudioComponent)
+		{
+			FireShowerAudioComponent->FadeIn(0.5f);
+		}
+	}
+
+	// Start the fire shower
+	CurrentUltimateCharge = 0.0f;
+    
+	// Spawn 6 fire balls in a circle around the player
+	for (int i = 0; i < 8; i++)
+	{
+		float Angle = 2 * PI * i / 8;
+		FVector Offset(FMath::Cos(Angle) * FireShowerRadius, 
+					  FMath::Sin(Angle) * FireShowerRadius, 
+					  50.0f);
+        
+		UNiagaraComponent* FireBall = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			GetWorld(),
+			FireShowerEffect,
+			GetActorLocation() + Offset,
+			FRotator(0, Angle * 180/PI, 0),
+			FireShowerScale,  // Added scale parameter
+			true,
+			true,
+			ENCPoolMethod::ManualRelease
+		);
+        
+		if (FireBall)
+		{
+			ActiveFireShowers.Add(FireBall);
+			FireBall->SetWorldRotation(FRotator(0, Angle * 180/PI, 0));
+		}
+	}
+
+	// CORRECT timer setup using delegate
+	FireShowerTimerDelegate.BindUObject(this, &ASpotsGameCharacter::UpdateFireShower);
+	GetWorld()->GetTimerManager().SetTimer(
+		FireShowerTimerHandle, 
+		FireShowerTimerDelegate, 
+		0.1f, // Check every 0.1 seconds
+		true
+	);
+
+	// Set end timer
+	GetWorld()->GetTimerManager().SetTimer(
+		FireShowerEffectTimerHandle,
+		this,
+		&ASpotsGameCharacter::EndFireShower,
+		FireShowerDuration,
+		false
+	);
+
+	
+
+    // Update UI
+    if (InGameUI)
+    {
+        InGameUI->UpdateValues();
+    }
+}
+
+void ASpotsGameCharacter::UpdateFireShower()
+{
+	// Position updates (moved from Tick)
+	for (int i = 0; i < ActiveFireShowers.Num(); i++)
+	{
+		if (ActiveFireShowers[i])
+		{
+			float Angle = 2 * PI * i / ActiveFireShowers.Num();
+			FVector Offset(FMath::Cos(Angle) * FireShowerRadius, 
+						  FMath::Sin(Angle) * FireShowerRadius, 
+						  200.0f);
+			ActiveFireShowers[i]->SetWorldLocation(GetActorLocation() + Offset);
+		}
+	}
+
+	// Enemy detection and push
+	TArray<AActor*> OverlappingActors;
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+    
+	UKismetSystemLibrary::SphereOverlapActors(
+		GetWorld(),
+		GetActorLocation(),
+		FireShowerRadius,
+		ObjectTypes,
+		AEnemy::StaticClass(),
+		TArray<AActor*>(),
+		OverlappingActors
+	);
+
+	for (AActor* Actor : OverlappingActors)
+	{
+		if (AEnemy* Enemy = Cast<AEnemy>(Actor))
+		{
+			FVector PushDirection = (Enemy->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+			PushDirection.Z = 0.3f;
+			Enemy->LaunchCharacter(PushDirection * FireShowerPushForce, true, true);
+		}
+	}
+}
+
+void ASpotsGameCharacter::EndFireShower()
+{
+	GetWorld()->GetTimerManager().ClearTimer(FireShowerTimerHandle);
+    
+	for (UNiagaraComponent* FireBall : ActiveFireShowers)
+	{
+		if (FireBall) FireBall->DestroyComponent();
+	}
+	ActiveFireShowers.Empty();
+
+	if (FireShowerAudioComponent && FireShowerAudioComponent->IsPlaying())
+	{
+		FireShowerAudioComponent->FadeOut(0.5f, 0.0f);
+		FireShowerAudioComponent = nullptr;  
+	}
+
+	// Start ultimate recharge
+	GetWorld()->GetTimerManager().SetTimer(UltimateChargeTimerHandle, [this]()
+	{
+		CurrentUltimateCharge += GetWorld()->GetDeltaSeconds();
+		if (CurrentUltimateCharge >= UltimateChargeTime)
+		{
+			GetWorld()->GetTimerManager().ClearTimer(UltimateChargeTimerHandle);
+		}
+	}, GetWorld()->GetDeltaSeconds(), true);
+}
+
 
 //=========================Lightning KICK IMPLEMENTATION=========================//
 

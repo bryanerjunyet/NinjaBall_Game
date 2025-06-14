@@ -44,6 +44,8 @@ public:
 	UPROPERTY()
 	float PlayerNinjaLightningKickUsage;
 	UPROPERTY()
+	float PlayerNinjaUltiPowerUsage;
+	UPROPERTY()
 	int32 PlayerGameScore;
 
 	UPROPERTY(VisibleAnywhere)
