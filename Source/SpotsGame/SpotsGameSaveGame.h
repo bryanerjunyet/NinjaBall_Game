@@ -43,16 +43,40 @@ public:
 	float PlayerNinjaDashKickUsage;
 	UPROPERTY()
 	float PlayerNinjaBananaKickUsage;
+	UPROPERTY()
+	int32 PlayerGameScore;
 
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
+	FVector BallLocation;
+	UPROPERTY(VisibleAnywhere)
+	FRotator BallRotation;
+	UPROPERTY(VisibleAnywhere)
+	FVector BallVelocity;
+	UPROPERTY(VisibleAnywhere)
+	bool bIsFireBall;
+	
+	// Enemy states
+	UPROPERTY(VisibleAnywhere)
 	TArray<FVector> EnemyLocations;
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
 	TArray<FRotator> EnemyRotations;
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
+	TArray<bool> EnemyFrozenStates;
+	UPROPERTY(VisibleAnywhere)
+	TArray<bool> EnemyFreezingStates;
+	UPROPERTY(VisibleAnywhere)
+	TArray<float> EnemyFreezeProgress;
+	UPROPERTY(VisibleAnywhere)
 	TArray<bool> EnemyRagdollStates;
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
 	TArray<FVector> EnemyMeshLocations;
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
 	TArray<FVector> EnemyMeshVelocities;
 	
+	UPROPERTY()
+	int32 EnemyGameScore;
+
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<FVector> FrozenFloorLocations;
 };
