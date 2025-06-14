@@ -42,7 +42,7 @@ public:
 	UPROPERTY()
 	float PlayerNinjaDashKickUsage;
 	UPROPERTY()
-	float PlayerNinjaBananaKickUsage;
+	float PlayerNinjaLightningKickUsage;
 	UPROPERTY()
 	int32 PlayerGameScore;
 

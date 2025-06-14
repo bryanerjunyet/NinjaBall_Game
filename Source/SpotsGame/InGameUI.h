@@ -53,6 +53,14 @@ public:
 		USlider* NinjaSlider;
 
 	//----Ninja Skills UI Updates----//
+	// Ultimate Power
+	UPROPERTY(meta = (BindWidget))
+	URadialSlider* UltimateChargeSlider;
+	UPROPERTY(meta = (BindWidget))
+	UImage* UltimatePowerIcon;
+	UPROPERTY(EditAnywhere)
+	UTexture2D* UltiPowerIcon;
+	
 	// Kick charge UI
 	UPROPERTY(meta = (BindWidget))
 		URadialSlider* KickRadialSlider;
@@ -64,14 +72,14 @@ public:
 	UPROPERTY(EditAnywhere)
 		UTexture2D* DashKickIcon;
 	UPROPERTY(EditAnywhere)
-		UTexture2D* BananaKickIcon;
+		UTexture2D* LightningKickIcon;
 	UPROPERTY(EditAnywhere)
 		UTexture2D* NoKickIcon;
-	// Banana Ninja's kick charge UI
+	// Lightning Ninja's kick charge UI
 	UPROPERTY(meta = (BindWidget))
-		UProgressBar* BananaKickChargeBar; 
+		UProgressBar* LightningKickChargeBar; 
 	UPROPERTY(meta = (BindWidget))
-		UTextBlock* BananaKickChargeText;
+		UTextBlock* LightningKickChargeText;
 	
 	////Reference Dependencies////
 	UPROPERTY()

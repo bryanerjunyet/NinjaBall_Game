@@ -322,4 +322,15 @@ void AEnemy::Freeze()
 
 }
 
+void AEnemy::LightningShock()
+{
+	// Immediately kill the enemy
+	if (Player)
+	{
+		Player->AddEXP(EXPAmount);
+	}
+	
+	Destroy();
+}
+
 

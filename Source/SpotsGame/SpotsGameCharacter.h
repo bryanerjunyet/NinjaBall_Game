@@ -24,7 +24,7 @@ enum class ENinjaType : uint8
 {
 	Default     UMETA(DisplayName = "Default"),
 	Fire        UMETA(DisplayName = "Fire Ninja"),
-	Banana      UMETA(DisplayName = "Banana Ninja"),
+	Lightning      UMETA(DisplayName = "Lightning Ninja"),
 	Wind        UMETA(DisplayName = "Wind Ninja")
 };
 
@@ -117,9 +117,9 @@ public:
 	UPROPERTY(EditAnywhere)
 		UMaterialInterface* FireMaterial2;
 	UPROPERTY(EditAnywhere)
-		UMaterialInterface* BananaMaterial1;
+		UMaterialInterface* LightningMaterial1;
 	UPROPERTY(EditAnywhere)
-		UMaterialInterface* BananaMaterial2;
+		UMaterialInterface* LightningMaterial2;
 	UPROPERTY(EditAnywhere)
 		UMaterialInterface* WindMaterial1;
 	UPROPERTY(EditAnywhere)
@@ -129,7 +129,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 		UInputAction* FireNinjaAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-		UInputAction* BananaNinjaAction;
+		UInputAction* LightningNinjaAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 		UInputAction* WindNinjaAction;
 
@@ -221,14 +221,18 @@ public:
 
 	
 	//////////////////////Ninja Custom Skills//////////////////////
+	UPROPERTY(EditAnywhere)
+	float UltimateChargeTime = 20.0f;
+	float CurrentUltimateCharge = 0.0f;
+	bool bIsChargingUltimate = false;
 	
 	// Ninja kick usage  
 	float FireKickUsage = 1;
 	float DashKickUsage = 1;
-	float BananaKickUsage = 1;
+	float LightningKickUsage = 1;
 	const float FireKickMax = 1;
 	const float DashKickMax = 2;
-	const float BananaKickMax = 3;
+	const float LightningKickMax = 3;
 	const float KickRechargeRate = 0.33;
 
 	
@@ -243,17 +247,17 @@ public:
 	void FireKick();
 
 	
-	////// Banana Ninja kick action //////
-	// Banana kick action
+	////// Lightning Ninja kick action //////
+	// Lightning kick action
 	UPROPERTY(EditAnywhere)
-		UInputAction* BananaKickLeftAction;
+		UInputAction* LightningKickLeftAction;
 	UPROPERTY(EditAnywhere)
-		UInputAction* BananaKickRightAction;
+		UInputAction* LightningKickRightAction;
 	UPROPERTY(EditAnywhere)
-		USoundBase* BananaKickSound;
+		USoundBase* LightningKickSound;
 	// Kick strength
 	UPROPERTY(EditAnywhere)
-		float BananaKickPower = 1000;
+		float LightningKickPower = 1000;
 	UPROPERTY(EditAnywhere)
 		float MaxKickCharge = 2;
 	UPROPERTY(EditAnywhere)
@@ -277,11 +281,36 @@ public:
 	UPROPERTY(EditAnywhere)
 		float SideComponent = 0.2;
 	bool bIsLeftKick = false;
-	//Banana kick functions
+	//Lightning kick functions
 	UFUNCTION()
-		void StartBananaKick(bool bIsLeftKick);
+		void StartLightningKick(bool bIsLeftKick);
 	UFUNCTION()
-		void EndBananaKick(bool bIsLeftKick);
+		void EndLightningKick(bool bIsLeftKick);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UInputAction* LightningUltimateAction;
+
+	// Ultimate power settings
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* LightningBeamEffect;
+	UPROPERTY(EditAnywhere)
+	float LightningBeamRadius = 300.0f;
+	UPROPERTY(EditAnywhere)
+	float LightningBeamDamage = 100.0f;
+	float CurrentBeamLifeTime = 0.0f;
+	FTimerHandle UltimateChargeTimerHandle;
+	UNiagaraComponent* ActiveLightningBeam = nullptr;
+	UPROPERTY(EditAnywhere)
+	USoundBase* LightningBeamSound;
+	UPROPERTY()
+	UAudioComponent* LightningBeamAudioComponent;
+
+	// Ultimate power functions
+	UFUNCTION()
+	void StartLightningUltimate();
+	UFUNCTION()
+	void EndLightningUltimate();
+	void UpdateLightningBeam(float DeltaTime);
 
 	
 	////// Wind Ninja kick action //////

@@ -99,6 +99,9 @@ public:
 	UPROPERTY()
 	UAudioComponent* FreezingAudioComponent;
 
+	UFUNCTION()
+	void LightningShock();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

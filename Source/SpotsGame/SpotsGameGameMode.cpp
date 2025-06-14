@@ -44,7 +44,7 @@ void ASpotsGameGameMode::Save(USpotsGameSaveGame* SaveGame)
 		SaveGame->PlayerNinjaType = PlayerCharacter->CurrentNinjaType;
 		SaveGame->PlayerNinjaFireKickUsage = PlayerCharacter->FireKickUsage;
 		SaveGame->PlayerNinjaDashKickUsage = PlayerCharacter->DashKickUsage;
-		SaveGame->PlayerNinjaBananaKickUsage = PlayerCharacter->BananaKickUsage;
+		SaveGame->PlayerNinjaLightningKickUsage = PlayerCharacter->LightningKickUsage;
         // Save ball state
         ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
         if (Ball)
@@ -132,7 +132,7 @@ void ASpotsGameGameMode::Load(USpotsGameSaveGame* LoadedGame)
 		PlayerCharacter->ChangeNinjaSkin(LoadedGame->PlayerNinjaType);
 		PlayerCharacter->FireKickUsage = LoadedGame->PlayerNinjaFireKickUsage;
 		PlayerCharacter->DashKickUsage = LoadedGame->PlayerNinjaDashKickUsage;
-		PlayerCharacter->BananaKickUsage = LoadedGame->PlayerNinjaBananaKickUsage;
+		PlayerCharacter->LightningKickUsage = LoadedGame->PlayerNinjaLightningKickUsage;
 		PlayerCharacter->InGameUI->UpdateValues();
 		
 		ASpotsGameState* GamePlayState = GetGameState<ASpotsGameState>();

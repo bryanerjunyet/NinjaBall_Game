@@ -34,8 +34,8 @@ ASpotsGameCharacter::ASpotsGameCharacter()
 	DefaultMaterial2 = nullptr;
 	FireMaterial1 = nullptr;
 	FireMaterial2 = nullptr;
-	BananaMaterial1 = nullptr;
-	BananaMaterial2 = nullptr;
+	LightningMaterial1 = nullptr;
+	LightningMaterial2 = nullptr;
 	WindMaterial1 = nullptr;
 	WindMaterial2 = nullptr;
 
@@ -117,7 +117,7 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 
 		// Ninja skin switching
 		EnhancedInputComponent->BindAction(FireNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Fire);
-		EnhancedInputComponent->BindAction(BananaNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Banana);
+		EnhancedInputComponent->BindAction(LightningNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Lightning);
 		EnhancedInputComponent->BindAction(WindNinjaAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::ChangeNinjaSkin, ENinjaType::Wind);
 
 		// Pausing Game
@@ -149,12 +149,15 @@ void ASpotsGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		// Fire kicking
 		EnhancedInputComponent->BindAction(FireKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::FireKick);
 		
-		// Banana kicking
-		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartBananaKick, true);
-		EnhancedInputComponent->BindAction(BananaKickLeftAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndBananaKick, true);
-		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartBananaKick, false);
-		EnhancedInputComponent->BindAction(BananaKickRightAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndBananaKick, false);
+		// Lightning kicking
+		EnhancedInputComponent->BindAction(LightningKickLeftAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartLightningKick, true);
+		EnhancedInputComponent->BindAction(LightningKickLeftAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndLightningKick, true);
+		EnhancedInputComponent->BindAction(LightningKickRightAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartLightningKick, false);
+		EnhancedInputComponent->BindAction(LightningKickRightAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndLightningKick, false);
 
+		EnhancedInputComponent->BindAction(LightningUltimateAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::StartLightningUltimate);
+		EnhancedInputComponent->BindAction(LightningUltimateAction, ETriggerEvent::Completed, this, &ASpotsGameCharacter::EndLightningUltimate);
+		
 		// Dash kicking
 		EnhancedInputComponent->BindAction(DashKickAction, ETriggerEvent::Started, this, &ASpotsGameCharacter::DashKick);
 	}
@@ -324,9 +327,28 @@ void ASpotsGameCharacter::Tick(float DeltaTime)
 		FireKickUsage = FMath::Min(FireKickUsage + KickRechargeRate * DeltaTime, FireKickMax);
 	if (DashKickUsage < DashKickMax)
 		DashKickUsage = FMath::Min(DashKickUsage + KickRechargeRate * DeltaTime, DashKickMax);
-	if (BananaKickUsage < BananaKickMax)
-		BananaKickUsage = FMath::Min(BananaKickUsage + KickRechargeRate * DeltaTime, BananaKickMax);
+	if (LightningKickUsage < LightningKickMax)
+		LightningKickUsage = FMath::Min(LightningKickUsage + KickRechargeRate * DeltaTime, LightningKickMax);
 
+	// Ultimate charge implementation updates
+	if (CurrentUltimateCharge < UltimateChargeTime && !bIsChargingUltimate)
+	{
+		CurrentUltimateCharge = FMath::Min(CurrentUltimateCharge + DeltaTime, UltimateChargeTime);
+
+		if (InGameUI)
+		{
+			InGameUI->UpdateValues();
+		}
+	}
+
+	// Update active lightning beam
+	if (bIsChargingUltimate && LightningBeamAudioComponent && ActiveLightningBeam)
+	{
+		LightningBeamAudioComponent->SetWorldLocation(ActiveLightningBeam->GetComponentLocation());
+
+		UpdateLightningBeam(DeltaTime);
+	}
+	
 	// Fire Ninja kick UI updates
 	if (bIsChargingKick)
 	{
@@ -539,6 +561,7 @@ void ASpotsGameCharacter::Kick()
 				{
 					if (bPlayerKicks == false) // Flag modifier to not kick and ragdoll at the same time
 					{
+
 						Enemy->Ragdoll();
 						FVector LaunchDirection = Enemy->GetActorLocation() - GetActorLocation();
 						LaunchDirection.Normalize();
@@ -558,6 +581,17 @@ void ASpotsGameCharacter::Kick()
 								SpawnedHit->AddToViewport();
 							}
 						}
+
+						if (CurrentNinjaType == ENinjaType::Wind )
+						{
+							// Reset ultimate charge
+							CurrentUltimateCharge = 0.0f;
+							if (InGameUI)
+							{
+								InGameUI->UpdateValues();
+							}	
+						}
+						
 					}
 				}
 			}
@@ -833,9 +867,9 @@ void ASpotsGameCharacter::ChangeNinjaSkin(ENinjaType NewNinjaType)
 			GetMesh()->SetMaterial(1, FireMaterial2);
 			break;
                 
-		case ENinjaType::Banana:
-			GetMesh()->SetMaterial(0, BananaMaterial1);
-			GetMesh()->SetMaterial(1, BananaMaterial2);
+		case ENinjaType::Lightning:
+			GetMesh()->SetMaterial(0, LightningMaterial1);
+			GetMesh()->SetMaterial(1, LightningMaterial2);
 			break;
                 
 		case ENinjaType::Wind:
@@ -912,30 +946,30 @@ void ASpotsGameCharacter::FireKick()
 
 }
 
-//=========================BANANA KICK IMPLEMENTATION=========================//
+//=========================Lightning KICK IMPLEMENTATION=========================//
 
 /**
- * This function implements the start of banana kick for Banana Ninja to perform curved kick
+ * This function implements the start of Lightning kick for Lightning Ninja to perform curved kick
  * where the kicked ball spins and curve its trajectory.
  * @param bLeftKick Left or right directional kick
  */
-void ASpotsGameCharacter::StartBananaKick(bool bLeftKick)
+void ASpotsGameCharacter::StartLightningKick(bool bLeftKick)
 {
-	////// ONLY BANANA NINJA WITH AVAILABLE KICK USAGE //////
-	if (CurrentNinjaType != ENinjaType::Banana || BananaKickUsage < 1.0f) return;
+	////// ONLY Lightning NINJA WITH AVAILABLE KICK USAGE //////
+	if (CurrentNinjaType != ENinjaType::Lightning || LightningKickUsage < 1.0f) return;
 
 	// Check for player has kick to prevent ragdoll
 	bPlayerKicks = true;
 
-	// Reduce banana kick usage
-	BananaKickUsage -= 1.0f;
+	// Reduce Lightning kick usage
+	LightningKickUsage -= 1.0f;
 
-	// Check banana kick state
+	// Check Lightning kick state
 	bIsChargingKick = true;
 	this->bIsLeftKick = bLeftKick;
 	CurrentKickCharge = 0;
-
-	// Update banana kick charging kick UI
+	
+	// Update Lightning kick charging kick UI
 	if (InGameUI)
 	{
 		InGameUI->UpdateValues();
@@ -945,14 +979,14 @@ void ASpotsGameCharacter::StartBananaKick(bool bLeftKick)
 
 
 /**
- * This function implements the end of banana kick for Banana Ninja to perform curved kick
+ * This function implements the end of Lightning kick for Lightning Ninja to perform curved kick
  * where the kicked ball spins and curve its trajectory.
  * @param bLeftKick Left or right directional kick
  */
-void ASpotsGameCharacter::EndBananaKick(bool bLeftKick)
+void ASpotsGameCharacter::EndLightningKick(bool bLeftKick)
 {
-	////// ONLY BANANA NINJA WITH CHARGING KICK //////
-	if (CurrentNinjaType != ENinjaType::Banana || !bIsChargingKick) return;
+	////// ONLY Lightning NINJA WITH CHARGING KICK //////
+	if (CurrentNinjaType != ENinjaType::Lightning || !bIsChargingKick) return;
 
 	// Check ball infront to kick
 	FVector Location = GetActorLocation() + GetActorForwardVector() * KickOffset;
@@ -975,11 +1009,11 @@ void ASpotsGameCharacter::EndBananaKick(bool bLeftKick)
 				// Debugging option for charged kick
 				GEngine->AddOnScreenDebugMessage(1, 15, FColor::Green,FString::Printf(TEXT("Charge ratio: %.2f and PowerMultiplier: %.2f"), ChargeRatio, ChargeMultiplier));
 
-				// ***Banana Kick*** //
+				// ***Lightning Kick*** //
 				// Impulse of forward, upward & side  
 				FVector LaunchDirection = (GetActorForwardVector() * ForwardComponent) + (FVector::UpVector * UpwardComponent) + ((bLeftKick ? -GetActorRightVector() : GetActorRightVector()) * SideComponent);
 				LaunchDirection.Normalize();
-				FVector TotalImpulse = LaunchDirection * BananaKickPower * ChargeMultiplier;
+				FVector TotalImpulse = LaunchDirection * LightningKickPower * ChargeMultiplier;
 				// Imaginary kick trajectory
 				DrawDebugLine(GetWorld(), Ball->GetActorLocation(), Ball->GetActorLocation() + TotalImpulse.GetSafeNormal() * 500, FColor::Yellow, false, 2, 0, 2);
 				Ball->BallMesh->AddImpulse(TotalImpulse, NAME_None, true);
@@ -995,19 +1029,19 @@ void ASpotsGameCharacter::EndBananaKick(bool bLeftKick)
 				Ball->LastTouch = this;
 
 				// Sound effect for fire kick
-				if (BananaKickSound)
+				if (LightningKickSound)
 				{
-					UGameplayStatics::PlaySoundAtLocation(this, BananaKickSound, GetActorLocation());
+					UGameplayStatics::PlaySoundAtLocation(this, LightningKickSound, GetActorLocation());
 				}
 			}
 		}
 	}
 
-	// Reset banana kick state
+	// Reset Lightning kick state
 	bIsChargingKick = false;
 	CurrentKickCharge = 0;
 
-	// Update banana kick charging kick UI
+	// Update Lightning kick charging kick UI
 	if (InGameUI)
 	{
 		InGameUI->UpdateValues();
@@ -1016,6 +1050,136 @@ void ASpotsGameCharacter::EndBananaKick(bool bLeftKick)
 	// Resets player without current kick
 	bPlayerKicks = false;
 
+}
+
+void ASpotsGameCharacter::StartLightningUltimate()
+{
+	// Only Lightning Ninja with fully charged ultimate can use this
+	if (CurrentNinjaType != ENinjaType::Lightning || 
+		CurrentUltimateCharge < UltimateChargeTime || 
+		bIsChargingUltimate)
+	{
+		return;
+	}
+
+	// Find the ball's last position
+	ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
+	if (!Ball)
+	{
+		return;
+	}
+
+	// Start charging the ultimate
+	bIsChargingUltimate = true;
+	CurrentBeamLifeTime = 0.0f;
+
+	// Spawn lightning beam at ball's location
+	ActiveLightningBeam = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+		GetWorld(),
+		LightningBeamEffect,
+		Ball->GetActorLocation(),
+		FRotator::ZeroRotator,
+		FVector(1.0f),
+		true,
+		true,
+		ENCPoolMethod::ManualRelease
+	);
+
+	// Set initial lifetime
+	if (ActiveLightningBeam)
+	{
+		ActiveLightningBeam->SetFloatParameter(FName("BeamLifetime"), 0.1f);
+	}
+
+	if (LightningBeamSound)
+	{
+		LightningBeamAudioComponent = UGameplayStatics::SpawnSoundAttached(
+			LightningBeamSound,
+			GetRootComponent(),
+			NAME_None,
+			FVector::ZeroVector,
+			EAttachLocation::KeepRelativeOffset,
+			true
+		);
+	}
+}
+
+void ASpotsGameCharacter::UpdateLightningBeam(float DeltaTime)
+{
+	if (!bIsChargingUltimate || !ActiveLightningBeam)
+	{
+		return;
+	}
+
+	// Increase lifetime while holding the button (max 5 seconds)
+	CurrentBeamLifeTime = FMath::Min(CurrentBeamLifeTime + DeltaTime, 5.0f);
+    
+	// Update the beam's lifetime parameter
+	ActiveLightningBeam->SetFloatParameter(FName("LifeTime"), CurrentBeamLifeTime);
+
+	// Check for enemies in radius
+	TArray<AActor*> OverlappingActors;
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_Pawn));
+    
+	UKismetSystemLibrary::SphereOverlapActors(
+		GetWorld(),
+		ActiveLightningBeam->GetComponentLocation(),
+		LightningBeamRadius,
+		ObjectTypes,
+		AEnemy::StaticClass(),
+		TArray<AActor*>(),
+		OverlappingActors
+	);
+
+	// Kill enemies in radius instantly
+	for (AActor* Actor : OverlappingActors)
+	{
+		if (AEnemy* Enemy = Cast<AEnemy>(Actor))
+		{
+			Enemy->LightningShock();
+		}
+	}
+
+	// Automatically end if reached max lifetime
+	if (CurrentBeamLifeTime >= 5.0f)
+	{
+		EndLightningUltimate();
+	}
+}
+
+void ASpotsGameCharacter::EndLightningUltimate()
+{
+	if (!bIsChargingUltimate)
+	{
+		return;
+	}
+
+	bIsChargingUltimate = false;
+	CurrentUltimateCharge = 0.0f;
+
+	// Immediately deactivate the beam
+	if (ActiveLightningBeam)
+	{
+		ActiveLightningBeam->DeactivateImmediate();
+		ActiveLightningBeam = nullptr;
+	}
+
+	if (LightningBeamAudioComponent && LightningBeamAudioComponent->IsPlaying())
+	{
+		LightningBeamAudioComponent->Stop();
+		LightningBeamAudioComponent = nullptr;
+	}
+    
+	// Start ultimate recharge
+	GetWorld()->GetTimerManager().SetTimer(UltimateChargeTimerHandle, [this]()
+	{
+		CurrentUltimateCharge += GetWorld()->GetDeltaSeconds();
+		if (CurrentUltimateCharge >= UltimateChargeTime)
+		{
+			GetWorld()->GetTimerManager().ClearTimer(UltimateChargeTimerHandle);
+		}
+	}, GetWorld()->GetDeltaSeconds(), true);
 }
 
 //=========================DASH KICK IMPLEMENTATION=========================//

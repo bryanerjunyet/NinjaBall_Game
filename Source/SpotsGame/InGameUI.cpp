@@ -18,12 +18,12 @@ void UInGameUI::UpdateValues()
 		MaxStaminaText->SetText(FText::FromString(FString::FromInt(Player->MaxStamina)));
 		KickCooldownBar->SetPercent(Player->CurrentKickTimer/Player->KickCooldown);
 
-		// Banana Ninja's kick charge UI
-		if (BananaKickChargeBar && BananaKickChargeText)
+		// Lightning Ninja's kick charge UI
+		if (LightningKickChargeBar && LightningKickChargeText)
 		{
 			float ChargeRatio = Player->CurrentKickCharge / Player->MaxKickCharge;
-			BananaKickChargeBar->SetPercent(ChargeRatio);
-			BananaKickChargeText->SetText(FText::FromString(FString::Printf(TEXT("%.0f%%"), ChargeRatio * 100)));
+			LightningKickChargeBar->SetPercent(ChargeRatio);
+			LightningKickChargeText->SetText(FText::FromString(FString::Printf(TEXT("%.0f%%"), ChargeRatio * 100)));
 		}
 	}
 	
@@ -43,7 +43,7 @@ void UInGameUI::UpdateValues()
 		case ENinjaType::Fire:
 			SliderValue = 0.15f;
 			break;
-		case ENinjaType::Banana:
+		case ENinjaType::Lightning:
 			SliderValue = 0.5f;
 			break;
 		case ENinjaType::Wind:
@@ -72,9 +72,9 @@ void UInGameUI::UpdateValues()
 			KickTypeIcon->SetBrushFromTexture(DashKickIcon);
 			break;
 
-		case ENinjaType::Banana:
-			KickRadialSlider->SetValue(Player->BananaKickUsage / Player->BananaKickMax);
-			KickTypeIcon->SetBrushFromTexture(BananaKickIcon);
+		case ENinjaType::Lightning:
+			KickRadialSlider->SetValue(Player->LightningKickUsage / Player->LightningKickMax);
+			KickTypeIcon->SetBrushFromTexture(LightningKickIcon);
 			break;
 
 		default:
@@ -82,6 +82,13 @@ void UInGameUI::UpdateValues()
 			KickTypeIcon->SetBrushFromTexture(NoKickIcon);
 			break;
 		}
+	}
+
+	// Ultimate charge UI
+	if (Player || UltimateChargeSlider || UltimatePowerIcon)
+	{
+		UltimateChargeSlider->SetValue(Player->CurrentUltimateCharge / Player->UltimateChargeTime);
+		UltimatePowerIcon->SetBrushFromTexture(UltiPowerIcon);
 	}
 
 }
