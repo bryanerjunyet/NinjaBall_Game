@@ -974,10 +974,12 @@ void ASpotsGameCharacter::FireKick()
 }
 
 
-// Add new functions implementation
+/**
+ * This function implements the action of showering fireballs from mid sky for the ultimate power of Fire Ninja. 
+ */
 void ASpotsGameCharacter::StartFireShower()
 {
-	// Only Fire Ninja with fully charged ultimate can use this
+	//// Only Fire Ninja with fully charged ultimate ////
 	if (CurrentNinjaType != ENinjaType::Fire || 
 		CurrentUltimateCharge < UltimateChargeTime || 
 		ActiveFireShowers.Num() > 0)
@@ -996,7 +998,6 @@ void ASpotsGameCharacter::StartFireShower()
 			true
 		);
         
-		// Optional: Fade in
 		if (FireShowerAudioComponent)
 		{
 			FireShowerAudioComponent->FadeIn(0.5f);
@@ -1019,7 +1020,7 @@ void ASpotsGameCharacter::StartFireShower()
 			FireShowerEffect,
 			GetActorLocation() + Offset,
 			FRotator(0, Angle * 180/PI, 0),
-			FireShowerScale,  // Added scale parameter
+			FireShowerScale,  // scale parameter
 			true,
 			true,
 			ENCPoolMethod::ManualRelease
@@ -1032,12 +1033,12 @@ void ASpotsGameCharacter::StartFireShower()
 		}
 	}
 
-	// CORRECT timer setup using delegate
+	// Timer setup 
 	FireShowerTimerDelegate.BindUObject(this, &ASpotsGameCharacter::UpdateFireShower);
 	GetWorld()->GetTimerManager().SetTimer(
 		FireShowerTimerHandle, 
 		FireShowerTimerDelegate, 
-		0.1f, // Check every 0.1 seconds
+		0.1f, 
 		true
 	);
 
@@ -1049,9 +1050,7 @@ void ASpotsGameCharacter::StartFireShower()
 		FireShowerDuration,
 		false
 	);
-
 	
-
     // Update UI
     if (InGameUI)
     {
@@ -1059,9 +1058,12 @@ void ASpotsGameCharacter::StartFireShower()
     }
 }
 
+/**
+ * This function implements the action of showering fireballs from mid sky for the ultimate power of Fire Ninja. 
+ */
 void ASpotsGameCharacter::UpdateFireShower()
 {
-	// Position updates (moved from Tick)
+	// Position updates 
 	for (int i = 0; i < ActiveFireShowers.Num(); i++)
 	{
 		if (ActiveFireShowers[i])
@@ -1100,10 +1102,14 @@ void ASpotsGameCharacter::UpdateFireShower()
 	}
 }
 
+/**
+ * This function implements the action of showering fireballs from mid sky for the ultimate power of Fire Ninja. 
+ */
 void ASpotsGameCharacter::EndFireShower()
 {
 	GetWorld()->GetTimerManager().ClearTimer(FireShowerTimerHandle);
-    
+
+	// Remove fire effect
 	for (UNiagaraComponent* FireBall : ActiveFireShowers)
 	{
 		if (FireBall) FireBall->DestroyComponent();
@@ -1158,7 +1164,6 @@ void ASpotsGameCharacter::StartLightningKick(bool bLeftKick)
 	}
 
 }
-
 
 /**
  * This function implements the end of Lightning kick for Lightning Ninja to perform curved kick
@@ -1234,9 +1239,12 @@ void ASpotsGameCharacter::EndLightningKick(bool bLeftKick)
 
 }
 
+/**
+ * This function implements the action of striking lightning beam from sky for the ultimate power of Lightning Ninja. 
+ */
 void ASpotsGameCharacter::StartLightningUltimate()
 {
-	// Only Lightning Ninja with fully charged ultimate can use this
+	//// Only Lightning Ninja with fully charged ultimate can use this ////
 	if (CurrentNinjaType != ENinjaType::Lightning || 
 		CurrentUltimateCharge < UltimateChargeTime || 
 		bIsChargingUltimate)
@@ -1244,18 +1252,18 @@ void ASpotsGameCharacter::StartLightningUltimate()
 		return;
 	}
 
-	// Find the ball's last position
+	// Get ball's last location
 	ABall* Ball = Cast<ABall>(UGameplayStatics::GetActorOfClass(GetWorld(), ABall::StaticClass()));
 	if (!Ball)
 	{
 		return;
 	}
 
-	// Start charging the ultimate
+	// Start charging ultimate
 	bIsChargingUltimate = true;
 	CurrentBeamLifeTime = 0.0f;
 
-	// Spawn lightning beam at ball's location
+	// Spawn lightning beam
 	ActiveLightningBeam = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
 		GetWorld(),
 		LightningBeamEffect,
@@ -1286,6 +1294,9 @@ void ASpotsGameCharacter::StartLightningUltimate()
 	}
 }
 
+/**
+ * This function implements the action of striking lightning beam from sky for the ultimate power of Lightning Ninja. 
+ */
 void ASpotsGameCharacter::UpdateLightningBeam(float DeltaTime)
 {
 	if (!bIsChargingUltimate || !ActiveLightningBeam)
@@ -1293,10 +1304,10 @@ void ASpotsGameCharacter::UpdateLightningBeam(float DeltaTime)
 		return;
 	}
 
-	// Increase lifetime while holding the button (max 5 seconds)
+	// Increase lifetime while holding input button 
 	CurrentBeamLifeTime = FMath::Min(CurrentBeamLifeTime + DeltaTime, 5.0f);
     
-	// Update the beam's lifetime parameter
+	// Update beam's lifetime parameter
 	ActiveLightningBeam->SetFloatParameter(FName("LifeTime"), CurrentBeamLifeTime);
 
 	// Check for enemies in radius
@@ -1330,6 +1341,9 @@ void ASpotsGameCharacter::UpdateLightningBeam(float DeltaTime)
 	}
 }
 
+/**
+ * This function implements the action of striking lightning beam from sky for the ultimate power of Lightning Ninja. 
+ */
 void ASpotsGameCharacter::EndLightningUltimate()
 {
 	if (!bIsChargingUltimate)
@@ -1363,6 +1377,7 @@ void ASpotsGameCharacter::EndLightningUltimate()
 		}
 	}, GetWorld()->GetDeltaSeconds(), true);
 }
+
 
 //=========================DASH KICK IMPLEMENTATION=========================//
 

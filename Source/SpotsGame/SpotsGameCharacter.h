@@ -245,8 +245,7 @@ public:
 	// Fire kick function
 	UFUNCTION()
 	void FireKick();
-
-	// Fire Ninja Ultimate Action
+	// Fire ultimate power
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UInputAction* FireUltimateAction;
 	UPROPERTY(EditAnywhere)
@@ -259,27 +258,21 @@ public:
 	float FireShowerPushForce = 1000.0f;
 	UPROPERTY(EditAnywhere)
 	FVector FireShowerScale = FVector(10.0f, 10.0f, 10.0f);
-	
+	UPROPERTY(EditAnywhere)
+	USoundBase* FireShowerSound; 
+	UPROPERTY()
+	UAudioComponent* FireShowerAudioComponent;
 	TArray<UNiagaraComponent*> ActiveFireShowers;
 	FTimerHandle FireShowerTimerHandle;
 	FTimerHandle FireShowerEffectTimerHandle;
-
+	FTimerDelegate FireShowerTimerDelegate;
 	// Fire ultimate functions
 	UFUNCTION()
 	void StartFireShower();
 	UFUNCTION()
 	void EndFireShower();
 	UFUNCTION()
-	void UpdateFireShower();  // No parameters!
-
-	// Add this to your private members
-	FTimerDelegate FireShowerTimerDelegate;
-
-	UPROPERTY(EditAnywhere)
-	USoundBase* FireShowerSound; 
-
-	UPROPERTY()
-	UAudioComponent* FireShowerAudioComponent;
+	void UpdateFireShower(); 
 
 	
 	////// Lightning Ninja kick action //////
@@ -322,25 +315,23 @@ public:
 	UFUNCTION()
 		void EndLightningKick(bool bIsLeftKick);
 
+	// Lightning ultimate power
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UInputAction* LightningUltimateAction;
-
-	// Ultimate power settings
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* LightningBeamEffect;
 	UPROPERTY(EditAnywhere)
 	float LightningBeamRadius = 300.0f;
 	UPROPERTY(EditAnywhere)
 	float LightningBeamDamage = 100.0f;
-	float CurrentBeamLifeTime = 0.0f;
-	FTimerHandle UltimateChargeTimerHandle;
-	UNiagaraComponent* ActiveLightningBeam = nullptr;
 	UPROPERTY(EditAnywhere)
 	USoundBase* LightningBeamSound;
 	UPROPERTY()
 	UAudioComponent* LightningBeamAudioComponent;
-
-	// Ultimate power functions
+	float CurrentBeamLifeTime = 0.0f;
+	FTimerHandle UltimateChargeTimerHandle;
+	UNiagaraComponent* ActiveLightningBeam = nullptr;
+	// Lightning ultimate power functions
 	UFUNCTION()
 	void StartLightningUltimate();
 	UFUNCTION()

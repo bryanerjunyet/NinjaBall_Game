@@ -57,11 +57,10 @@ void AEnemy::BeginPlay()
 		SpawnerBounds = Cast<AEnemySpawner>(Spawner)->SpawnBounds;
 	}
 
-	// Create dynamic material instance
+	// Frozen dynamic material (applied by Wind Ninja with ice pack)
 	if (GetMesh()->GetMaterial(0))
 	{
 		EnemyMaterialInstance1 = GetMesh()->CreateAndSetMaterialInstanceDynamic(0);
-		// Initialize all parameters to 0
 		EnemyMaterialInstance1->SetScalarParameterValue("Amount", 0.0f);
 		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", 0.0f);
 		EnemyMaterialInstance1->SetScalarParameterValue("Frozen Intensity", 0.0f);
@@ -70,7 +69,6 @@ void AEnemy::BeginPlay()
 	if (GetMesh()->GetMaterial(1))
 	{
 		EnemyMaterialInstance2 = GetMesh()->CreateAndSetMaterialInstanceDynamic(1);
-		// Initialize all parameters to 0
 		EnemyMaterialInstance2->SetScalarParameterValue("Amount", 0.0f);
 		EnemyMaterialInstance2->SetScalarParameterValue("Noise Intensity", 0.0f);
 		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", 0.0f);
@@ -239,6 +237,10 @@ void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
+/**
+ * Gradual change of freezing ice on enemy figure.
+ * @param DeltaTime Time.
+ */
 void AEnemy::UpdateFreezeEffect(float DeltaTime)
 {
 	if (bIsFrozen) return;
@@ -247,7 +249,7 @@ void AEnemy::UpdateFreezeEffect(float DeltaTime)
     
 	if (EnemyMaterialInstance1 && EnemyMaterialInstance2)
 	{
-		// Gradually increase all parameters
+		// Gradually increase all user parameters
 		float CurrentAmount = FMath::Lerp(0.0f, TargetAmount, CurrentFreezeProgress);
 		EnemyMaterialInstance1->SetScalarParameterValue("Amount", CurrentAmount);
 		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
@@ -258,7 +260,7 @@ void AEnemy::UpdateFreezeEffect(float DeltaTime)
 		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
 	}
 
-	// Start/continue freezing sound
+	// Freezing ice sound
 	if (CurrentFreezeProgress > 0.0f && !bIsFrozen)
 	{
 		if (FreezingAudioComponent && !FreezingAudioComponent->IsPlaying())
@@ -266,17 +268,15 @@ void AEnemy::UpdateFreezeEffect(float DeltaTime)
 			FreezingAudioComponent->Play();
 		}
         
-		// Optionally adjust volume/pitch based on freeze progress
 		FreezingAudioComponent->SetVolumeMultiplier(FMath::Lerp(0.5f, 1.0f, CurrentFreezeProgress));
 		FreezingAudioComponent->SetPitchMultiplier(FMath::Lerp(0.8f, 1.2f, CurrentFreezeProgress));
 	}
 
-	// When fully frozen
+	// Fully frozen
 	if (CurrentFreezeProgress >= 1.0f)
 	{
 		bIsFrozen = true;
 
-		// Stop freezing sound
 		if (FreezingAudioComponent && FreezingAudioComponent->IsPlaying())
 		{
 			FreezingAudioComponent->Stop();
@@ -286,12 +286,14 @@ void AEnemy::UpdateFreezeEffect(float DeltaTime)
 	}
 }
 
-// Modified Freeze function
+/**
+ * Freeze enemy to not able to move.
+ */
 void AEnemy::Freeze()
 {
 	if (bIsFrozen) return;
 
-	// Permanently stop the enemy
+	// Permanently disable enemy movement
 	if (auto AIController = Cast<AEnemyBTController>(GetController()))
 	{
 		AIController->BrainComponent->StopLogic("Frozen Forever!");
@@ -299,11 +301,11 @@ void AEnemy::Freeze()
 	GetCharacterMovement()->DisableMovement();
 	GetMesh()->SetSimulatePhysics(false);
 
-	bIsFreezing = true;
 	// Start the freezing process
+	bIsFreezing = true;
 	CurrentFreezeProgress = 0.0f;
     
-	// Immediately set noise and frozen intensity
+	// Set noise and frozen intensity
 	if (EnemyMaterialInstance1 && EnemyMaterialInstance2)
 	{
 		EnemyMaterialInstance1->SetScalarParameterValue("Noise Intensity", TargetNoiseIntensity);
@@ -313,7 +315,7 @@ void AEnemy::Freeze()
 		EnemyMaterialInstance2->SetScalarParameterValue("Frozen Intensity", TargetFrozenIntensity);
 	}
 
-	// Start freezing sound if not already playing
+	// Freezing sound
 	if (FreezingAudioComponent && FreezingSound && !FreezingAudioComponent->IsPlaying())
 	{
 		FreezingAudioComponent->Play();
@@ -322,6 +324,9 @@ void AEnemy::Freeze()
 
 }
 
+/**
+ * Lightning shock that instantly kill enemy.
+ */
 void AEnemy::LightningShock()
 {
 	// Immediately kill the enemy

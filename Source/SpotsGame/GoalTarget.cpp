@@ -3,6 +3,10 @@
 
 #include "GoalTarget.h"
 
+/**
+ * Set goal target UI on goal screen.
+ * @param ScreenPosition Exact location target UI spawned.
+ */
 void UGoalTarget::SetScreenPosition(const FVector2D& ScreenPosition)
 {
 	// Display goal target UI for player to select

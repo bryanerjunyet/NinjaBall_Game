@@ -65,42 +65,40 @@ public:
 		float ExplosionUpwardForce = 1000;
 	UPROPERTY(EditAnywhere)
 		USoundBase* ExplodeSound;
+
+	// Lightning shock action (by Lightning Ninja with lightning beam)
+	UFUNCTION()
+		void LightningShock();
+	
+	// Freeze action (by Wind Ninja with ice pack)
+	UFUNCTION()
+		void Freeze();
+	void UpdateFreezeEffect(float DeltaTime);
+	UPROPERTY()
+		UMaterialInstanceDynamic* EnemyMaterialInstance1;
+	UPROPERTY()
+		UMaterialInstanceDynamic* EnemyMaterialInstance2;
+	UPROPERTY(EditAnywhere)
+		float FreezeDuration = 5.0f; 
+	UPROPERTY(EditAnywhere)
+		float TargetAmount = 10.0f;
+	UPROPERTY(EditAnywhere)
+		float TargetNoiseIntensity = 1.0f;
+	UPROPERTY(EditAnywhere)
+		float TargetFrozenIntensity = 10.0f;
+	UPROPERTY(EditAnywhere)
+		USoundBase* FreezingSound; 
+	UPROPERTY()
+		UAudioComponent* FreezingAudioComponent;
+	float CurrentFreezeProgress = 0.0f; 
+	bool bIsFrozen = false;
+	bool bIsFreezing = false;
 	
 	// Dead action (Player gained experience)
 	UPROPERTY(EditAnywhere)
 		int EXPAmount = 20;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	UFUNCTION()
-	void Freeze();
-    
-	UPROPERTY(EditAnywhere)
-	float FreezeDuration = 5.0f; // Time to fully freeze (5 seconds)
-	UPROPERTY(EditAnywhere)
-	float TargetAmount = 10.0f; // Target Amount value for MF_Frozen
-	UPROPERTY(EditAnywhere)
-	float TargetNoiseIntensity = 1.0f; // Noise Intensity value
-	UPROPERTY(EditAnywhere)
-	float TargetFrozenIntensity = 10.0f; // Frozen Intensity value
-
-	UPROPERTY()
-	UMaterialInstanceDynamic* EnemyMaterialInstance1;
-	UPROPERTY()
-	UMaterialInstanceDynamic* EnemyMaterialInstance2;
-	float CurrentFreezeProgress = 0.0f; // 0-1 progress
-	bool bIsFrozen = false;
-	bool bIsFreezing = false;
-    
-	void UpdateFreezeEffect(float DeltaTime);
-
-	UPROPERTY(EditAnywhere, Category = "Sound")
-	USoundBase* FreezingSound; 
-
-	UPROPERTY()
-	UAudioComponent* FreezingAudioComponent;
-
-	UFUNCTION()
-	void LightningShock();
 
 protected:
 	// Called when the game starts or when spawned

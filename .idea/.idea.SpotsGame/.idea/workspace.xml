@@ -14,25 +14,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3c88ef7d-4a71-4c7f-9b87-8683e2820a21" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Content/Characters/Mannequins/Materials/Instances/Quinn/MI_Quinn_Frozen1.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/Characters/Mannequins/Materials/Instances/Quinn/MI_Quinn_Frozen2.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/Images/FrozenTexture.uasset" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Content/Materials/Colours/MF_Frozen.uasset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SpotsGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_DynamicSpotlight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_DynamicSpotlight.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Enemy.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Characters/Mannequins/Materials/M_Mannequin.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Characters/Mannequins/Materials/M_Mannequin.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/Materials/Colours/M_Floor.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Materials/Colours/M_Floor.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/Architecture/Floor_400x400.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/StarterContent/HDRI/HDRI_Epic_Courtyard_Daylight.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/78/UXIY7EZZJ4AIFO4Z92VLAM.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/78/UXIY7EZZJ4AIFO4Z92VLAM.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/EJ/PGUWWHRTS59S34GKBX0OUI.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/EJ/PGUWWHRTS59S34GKBX0OUI.uasset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/N2/EU840RJ984FRZ79MRXSLT2.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/2/N2/EU840RJ984FRZ79MRXSLT2.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/BP_Ball.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/Blueprints/EnemyBT.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/UI/BP_InGameUI.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/4X/6N53C51ZG7V6W1SCTJHAFS.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/1/4X/6N53C51ZG7V6W1SCTJHAFS.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/4/L4/DNPANHZUVFY5MYXIN9XU0V.uasset" beforeDir="false" afterPath="$PROJECT_DIR$/Content/__ExternalActors__/ThirdPerson/Maps/ThirdPersonMap/4/L4/DNPANHZUVFY5MYXIN9XU0V.uasset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/Enemy.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/IcePack.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/IcePack.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/IcePack.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/IcePack.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGame.Build.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/GoalSaveTask.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/GoalSaveTask.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/GoalSaveTask.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/GoalSaveTask.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/GoalTarget.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" beforeDir="false" afterPath="$PROJECT_DIR$/Source/SpotsGame/SpotsGameCharacter.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -72,20 +66,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "C/C++ Project.SpotsGame.executor": "Debug",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;C/C++ Project.SpotsGame.executor&quot;: &quot;Debug&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="C/C++ Project.SpotsGame">
     <configuration name="SpotsGame" type="CppProject" factoryName="C++ Project">
       <configuration_1 setup="1">
@@ -234,6 +228,7 @@
       <workItem from="1749808852628" duration="8642000" />
       <workItem from="1749818420455" duration="1825000" />
       <workItem from="1749820620063" duration="20725000" />
+      <workItem from="1749959294070" duration="28133000" />
     </task>
     <servers />
   </component>

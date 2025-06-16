@@ -7,7 +7,7 @@
 #include "GoalSaveTask.generated.h"
 
 /**
- * 
+ * AI behaviour that performs goal save task when enemy infront of goal and sees player with a ball infront.
  */
 UCLASS()
 class SPOTSGAME_API UGoalSaveTask : public UBTTaskNode
